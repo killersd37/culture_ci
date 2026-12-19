@@ -652,6 +652,33 @@ body.cine #hud{display:none!important}
 .end-list b{color:#ffe3a0}
 /* 22 · Météo : horloge */
 .clock .wx{margin-left:2px}
+/* ---------- Finition visuelle : matière, profondeur et lisibilité ---------- */
+:root{
+  --panel1:#49301c; --panel2:#24170e;
+  --shadow-soft:0 18px 48px rgba(8,5,2,.48);
+  --line-soft:rgba(245,199,96,.24);
+}
+html,body{font-optical-sizing:auto}
+.screen.overlay{background:rgba(16,10,6,.68);backdrop-filter:blur(5px) saturate(.82);-webkit-backdrop-filter:blur(5px) saturate(.82)}
+.panel{border:1px solid rgba(255,220,143,.8);border-radius:22px;
+  background:linear-gradient(145deg,rgba(76,49,28,.98),rgba(31,20,12,.98));
+  box-shadow:0 0 0 1px rgba(36,20,8,.8),0 0 0 5px rgba(212,154,42,.12),var(--shadow-soft),inset 0 1px rgba(255,255,255,.12)}
+.panel::after{height:10px;bottom:-8px;left:16px;right:16px;border-radius:0 0 5px 5px;opacity:.88}
+.panel-title{letter-spacing:.035em;text-shadow:0 2px 0 #291607,0 0 18px rgba(245,199,96,.14)}
+.btn{border-radius:12px;border-width:1px;letter-spacing:.015em;box-shadow:0 3px 0 #6d2a10,0 7px 16px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.45)}
+.btn:focus-visible,.round:focus-visible,.tab:focus-visible,.hub-tile:focus-visible{outline:3px solid #fff3b0;outline-offset:3px}
+.btn.dark{box-shadow:0 3px 0 #120a04,0 7px 16px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.12)}
+.round{border-color:rgba(245,199,96,.85);box-shadow:0 4px 12px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.14)}
+.card,.hub-tile{box-shadow:0 10px 26px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.1)}
+.hub-tile{border-width:1px;border-radius:19px;background:linear-gradient(150deg,#604126,#2b1b10)}
+.hub-tile:hover,.hub-tile:focus-visible{transform:translateY(-3px);border-color:#ffe6a5}
+.qcard,.row,.stats div,.ach,.story-row,.detail,.fact{border-color:var(--line-soft)}
+.qcard,.stats div,.ach,.story-row{box-shadow:inset 0 1px rgba(255,255,255,.055)}
+.mission,.counter,.hud-tl{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.ribbon{box-shadow:0 3px 0 #6d3f0c,0 7px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.5)}
+.scroll{scrollbar-color:#a8752c rgba(20,12,6,.35);scrollbar-width:thin}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media (max-width:760px){.panel{border-radius:18px}.panel::after{left:12px;right:12px}.btn{min-height:44px}}
 </style>
 </head>
 <body>

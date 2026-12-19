@@ -5,3 +5,5 @@ tests/e2e/shots/
 *.log
 .DS_Store
 Thumbs.db
+
+.vercel

@@ -502,6 +502,7 @@ export const TUNICS = { orange: '#e07a1f', indigo: '#2a4a9a', vert: '#2f7a3a', r
 function TEXF(key) {
   if (key === 'kita') return canvasTex('kita', 256, 256, (g, w, h) => drawKita(g, w, h, ['#e8b030', '#2e7d32', '#c0392b', '#1a1410']), { repeat: [1, 1] });
   if (key === 'kita2') return canvasTex('kita2', 256, 256, (g, w, h) => drawKita(g, w, h, ['#d9a12a', '#1f4f9a', '#2e7d32', '#1a1410']), { repeat: [1, 1] });
+  if (key.startsWith('initie:')) { const base = TUNICS[key.slice(7)] || TUNICS.orange; return canvasTex(key, 256, 256, (g, w, h) => drawKita(g, w, h, [base, '#f3d89a', '#5b2e1d', '#234E36']), { repeat: [1, 1] }); }
   if (key === 'korhogo') return canvasTex('korhogo', 512, 512, drawKorhogo);
   if (key === 'indigo') return canvasTex('indigo', 256, 256, drawIndigo);
   if (key === 'raphia') return canvasTex('raphia', 256, 256, drawRaphia);
@@ -714,7 +715,8 @@ class Humanoid {
   dispose() { this.mats.skin.dispose(); this.mats.cloth.dispose(); }
 }
 export function makePlayer(tunic = 'orange') {
-  return new Humanoid({ outfit: 'tunic:' + tunic, skin: 0x5c3520, scarf: 0xD49A2A, bag: true, height: 1.0, pants: 0x3a2618 });
+  // Signature visuelle du jeune initié : tissu à motifs, bandoulière et accessoires visibles.
+  return new Humanoid({ outfit: 'initie:' + tunic, skin: 0x5c3520, scarf: 0xD49A2A, bag: true, necklace: true, height: 1.02, pants: 0x3a2618 });
 }
 export function makeGriot(g) {
   const L = g.look || {};
@@ -734,8 +736,13 @@ export function makeNPC(d) {
 }
 export function makeVillager(rnd) {
   const female = rnd() < 0.5;
-  return new Humanoid({ outfit: VILLAGER_OUTFITS[Math.floor(rnd() * VILLAGER_OUTFITS.length)], long: female, female, hat: female ? 'headwrap' : (rnd() < 0.4 ? 'kufi' : 'none'),
-    hatColor: [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB][Math.floor(rnd() * 4)], skin: [0x5c3520, 0x4a2a18, 0x6b3f26, 0x3e2414][Math.floor(rnd() * 4)], height: 0.9 + rnd() * 0.12 });
+  const palette = [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB, 0x2a4a6a];
+  const hat = female ? 'headwrap' : (rnd() < 0.42 ? 'kufi' : 'none');
+  const outfit = VILLAGER_OUTFITS[Math.floor(rnd() * VILLAGER_OUTFITS.length)];
+  return new Humanoid({ outfit, long: female, female, hat,
+    hatColor: palette[Math.floor(rnd() * palette.length)], skin: [0x5c3520, 0x4a2a18, 0x6b3f26, 0x3e2414, 0x70452d][Math.floor(rnd() * 5)],
+    necklace: rnd() < 0.35, scarf: rnd() < 0.22 ? palette[Math.floor(rnd() * palette.length)] : null,
+    height: 0.88 + rnd() * 0.16 });
 }
 
 /* =====================================================================
