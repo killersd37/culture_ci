@@ -1,0 +1,21 @@
+// Atlas — mobile : hub, journal, encyclopédie, paramètres, puzzle, musée, mission
+export default async function (t) {
+  const { ev, sleep, shot } = t;
+  const waitMode = async m => { for (let i = 0; i < 60; i++) { await sleep(800); if (await ev("__game.mode") === m && !await ev("__game.busy")) return; } };
+  const settle = async () => { for (let k = 0; k < 10; k++) { await sleep(600); if (await ev("__game.ui.top()") === 'reward') { await ev("__game.ui.closeReward()"); k = 0; } else if (k > 3) break; } };
+  await t.go(t.url);
+  for (let i = 0; i < 60; i++) { await sleep(1000); if (await ev("!!window.__game && document.querySelector('#scr-home').classList.contains('show')")) break; }
+  await ev("__game.state.settings.voiceOn=false; __game.state.newSlot(1); __game.state.cines.add('prologue'); __game.state.collected.add('kita'); __game.state.save(); __game.ui.updateHome(); document.querySelector('#btn-continue').click()");
+  await sleep(2500); await shot('c-hub');
+  await ev("document.querySelector('[data-act=hub-journal]').click()"); await sleep(500); await shot('c-journal'); await ev("__game.ui.closeAll()");
+  await ev("document.querySelector('.hub-tile[data-act=ency]').click()"); await sleep(1200); await shot('c-ency'); await ev("__game.ui.closeAll()");
+  await ev("__game.action('settings')"); await sleep(300); await shot('c-settings'); await ev("__game.ui.closeAll()");
+  await ev("document.querySelector('[data-act=hub-adventure]').click()"); await waitMode('play'); await settle(); await sleep(1500);
+  await shot('c-play');
+  console.log('marker', await ev("document.querySelector('#obj-marker').className"), '| mission', await ev("document.querySelector('#mission').innerText.replace(/\\n+/g,' / ')"));
+  await ev("__game.mg.open('korhogo')"); await ev("__game.action('mg-start')"); await sleep(600); await shot('c-kor');
+  console.log('board right', await ev("document.querySelector('#kpz-board').getBoundingClientRect().right"), 'vw', await ev("innerWidth"));
+  await ev("__game.mg.close()"); await settle();
+  await ev("__game.action('museum')"); await waitMode('play'); await settle(); await sleep(800); await shot('c-museum');
+  console.log('tabs rect', await ev("JSON.stringify(document.querySelector('#mus-tabs').getBoundingClientRect())"));
+}
