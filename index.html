@@ -6,6 +6,20 @@
 <meta name="theme-color" content="#1E1610">
 <meta name="description" content="Le Voyage des Griots 3D — jeu d'exploration éducatif à la découverte du patrimoine ivoirien.">
 <title>Le Voyage des Griots 3D</title>
+<!-- Aperçu du lien partagé (WhatsApp, Facebook, X…) : l'image doit avoir une adresse absolue -->
+<link rel="canonical" href="https://culturecigame.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Le Voyage des Griots 3D">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://culturecigame.vercel.app/">
+<meta property="og:title" content="Le Voyage des Griots 3D">
+<meta property="og:description" content="Explore quatre mondes, écoute les griots et découvre le patrimoine ivoirien dans un jeu d'aventure 3D.">
+<meta property="og:image" content="https://culturecigame.vercel.app/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le héros du jeu devant un village akan, avec le titre Le Voyage des Griots 3D">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231E1610' stroke='%23D49A2A' stroke-width='4'/%3E%3Cpath d='M18 16 Q32 10 46 16 L40 40 Q42 50 38 56 L26 56 Q22 50 24 40Z' fill='%23B84A27'/%3E%3Cellipse cx='32' cy='16' rx='14' ry='4' fill='%23F9F5EB'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,6 +133,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 /* ---------- HUD ---------- */
 #hud{pointer-events:none;z-index:20}
 #hud > *{pointer-events:auto}
+#hud > .obj-marker{pointer-events:none} /* laisse passer les clics vers le sol */
 .hud-tl{position:absolute;top:calc(10px + var(--safe-t));left:10px;display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,rgba(30,22,16,.88),rgba(30,22,16,.55));border:2px solid var(--gold);border-radius:40px;padding:5px 16px 5px 5px}
 .portrait{width:58px;height:58px;border-radius:50%;border:3px solid var(--gold);background:#3b2716 center/cover no-repeat;flex:none}
 .lvl b{font-family:'Lilita One';font-weight:400;font-size:19px;display:block}
@@ -133,7 +148,7 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px
 .minimap{position:relative;width:150px;height:150px;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 0 2px #3a2008,0 6px 18px rgba(0,0,0,.5);overflow:hidden;background:#3b5a2a}
 .minimap canvas{width:100%;height:100%;display:block}
 .minimap .n{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;left:50%;top:50%;font:800 12px 'Nunito';color:#fff;background:#b84a27;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid #ffd27a}
-.hud-col{position:absolute;right:12px;top:calc(240px + var(--safe-t));display:flex;flex-direction:column;gap:9px}
+.hud-col{position:absolute;right:12px;top:calc(256px + var(--safe-t));display:flex;flex-direction:column;gap:9px}
 .hud-col .round{position:relative}
 .hud-col .round .lbl{position:absolute;right:60px;white-space:nowrap;background:rgba(30,22,16,.85);padding:3px 8px;border-radius:8px;font-size:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}
 .hud-col .round:hover .lbl{opacity:1}
@@ -299,7 +314,7 @@ html[lang=en] .dlg-box.reveal #dlg-text::before{content:"✦ Cultural revelation
   .detail img{width:90px;height:90px}
   .map-svg{min-height:280px}
   .minimap{width:110px;height:110px}
-  .hud-col{top:calc(190px + var(--safe-t))}
+  .hud-col{top:calc(216px + var(--safe-t))}
   .hud-col .round{width:46px;height:46px}
   .mission{top:calc(80px + var(--safe-t));font-size:12.5px}
   .portrait{width:48px;height:48px}
@@ -311,6 +326,8 @@ html[lang=en] .dlg-box.reveal #dlg-text::before{content:"✦ Cultural revelation
   .tagline{font-size:16px}
   #scr-home{justify-content:center;padding:20px}
 }
+/* Écrans peu hauts : deux colonnes, pour ne pas toucher les boutons d'action */
+@media (max-height:640px){.hud-col{display:grid;grid-template-columns:repeat(2,auto)}}
 @media (max-height:520px){
   .cards{grid-template-columns:repeat(4,minmax(0,200px));gap:10px}
   .card .art{height:70px}.card p{display:none}.card .emblem{width:34px;height:34px;font-size:18px}
@@ -318,7 +335,8 @@ html[lang=en] .dlg-box.reveal #dlg-text::before{content:"✦ Cultural revelation
   .home-col{gap:12px}.menu{gap:7px}.menu .btn{padding:6px 16px;font-size:16px}.menu .btn.big{font-size:22px;padding:8px 16px}
   .logo h1{font-size:44px}
   .minimap{width:100px;height:100px}
-  .hud-col{top:calc(150px + var(--safe-t))}
+  .hud-col{top:calc(10px + var(--safe-t));right:164px;display:grid;grid-template-columns:repeat(3,auto)}
+  .world-name{display:none}
   .hud-col .round{width:42px;height:42px}
   .dlg-portrait{width:150px;height:170px}
   .dlg-box{min-height:150px}

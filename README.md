@@ -20,6 +20,8 @@ npm run test:e2e 03   # un seul scénario (filtre sur le nom)
 ```
 Les tests utilisent Chrome installé sur la machine (variable `CHROME_PATH` pour un autre chemin). Journaux dans `tests/e2e/out/`, captures dans `tests/e2e/shots/`.
 
+GitHub Actions (`.github/workflows/tests.yml`) lance aussi ces tests à chaque push et pull request. L'image d'aperçu des liens partagés est `public/partage.jpg` (1200×630).
+
 ## Commandes
 | Action | Ordinateur | Mobile |
 |---|---|---|
