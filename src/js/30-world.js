@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG } from './10-config-data.js';
-import { CopiesModele, chargerLot } from './15-modeles.js';
+import { CopiesModele, chargerLot, objetModele } from './15-modeles.js';
 import { FX, M, MATS, _v1, _v2, angleLerp, buildObjectModel, clamp, damp, distToPolyline, fbm, hash2, hex, lerp, makeGriot, makePlayer, makeVillager, merge, mk, mulberry32, part, segment, sharedMat, smooth, vcMesh, vnoise, wavyPlane } from './20-core.js';
 
 /* =====================================================================
@@ -374,12 +374,15 @@ export class World {
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere(); im.castShadow = !NOSHADOW.has(kind); im.receiveShadow = true; im.name = 'inst:' + kind;
       const glb = MODELES_MONDE[this.def.id]?.[kind] || MODELES_DECOR[kind];
-      if (glb && CopiesModele.possible(glb.nom)) {
+      const noms = glb && [glb.noms, [glb.nom]].find(l => l?.every(n => n && CopiesModele.possible(n))); // plusieurs noms : variantes attribuées à tour de rôle
+      if (noms) {
         const mats = list.map((_, i) => new THREE.Matrix4().fromArray(im.instanceMatrix.array, i * 16)), cols = list.map((_, i) => new THREE.Color().fromArray(im.instanceColor.array, i * 3));
-        const copies = new CopiesModele(glb.nom, mats, cols, glb.distance * (this.state.settings.quality === 'high' ? 1.8 : 1), glb.vent ? windMat(glb.vent, true) : null);
-        copies.maillages.forEach(m => { m.castShadow = !NOSHADOW.has(kind); });
-        copies.maillages.forEach(m => this.group.add(m)); copies.trier(1, this.engine.camera.position);
-        this.updaters.push(dt => copies.trier(dt, this.engine.camera.position));
+        noms.forEach((nom, v) => {
+          const lot = l => l.filter((_, i) => i % noms.length === v); if (!lot(mats).length) return;
+          const copies = new CopiesModele(nom, lot(mats), lot(cols), glb.distance * (this.state.settings.quality === 'high' ? 1.8 : 1), glb.vent ? windMat(glb.vent, true) : null);
+          copies.maillages.forEach(m => { m.castShadow = !NOSHADOW.has(kind); this.group.add(m); }); copies.trier(1, this.engine.camera.position);
+          this.updaters.push(dt => copies.trier(dt, this.engine.camera.position));
+        });
         im.visible = false; // l'ancien volume, invisible, sert encore d'obstacle à la caméra
       }
       this.group.add(im);
@@ -614,8 +617,14 @@ function buildParasol(B, x, z) {
   p.push(part(new THREE.ConeGeometry(2.4, 1.0, 16, 1, true), 0xb8322a, { y: 3.7 }, 0.05), part(new THREE.CylinderGeometry(2.42, 2.42, 0.45, 16, 1, true), 0xD49A2A, { y: 3.0 }, 0.05));
   for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28; p.push(part(new THREE.BoxGeometry(0.3, 0.3, 0.04), i % 2 ? 0x234E36 : 0xe8b030, { x: Math.sin(a) * 2.44, y: 2.72, z: Math.cos(a) * 2.44, ry: a }, 0)); }
   p.push(part(new THREE.SphereGeometry(0.2, 10, 8), 0xf0b938, { y: 4.35 }), part(new THREE.ConeGeometry(0.1, 0.4, 6), 0xf0b938, { y: 4.65 }));
-  const m = new THREE.Mesh(merge(p), M.vcSmooth()); m.position.set(x, y, z); B.addMesh(m);
+  const m = new THREE.Mesh(merge(p), M.vcSmooth()); m.position.set(x, y, z); B.addMesh(m); remplacer(B, m, 'batiments:parasol', x, y, z);
   const rug = texturedPlane(3.2, 3.2, 'kita', { amp: 0.0 }); rug.rotation.x = -Math.PI / 2; rug.position.set(x, y + 0.04, z); rug.material = M.cloth('kita'); rug.receiveShadow = true; rug.castShadow = false; B.group.add(rug);
+}
+
+/** Remplace un volume généré par un modèle Blender ; l'ancien reste, invisible, comme obstacle de la caméra. Sans modèle, rien ne change. */
+function remplacer(B, ancien, nom, x, y, z, ry = 0, distance = 40) {
+  const m = objetModele(nom, 1, distance); if (!m) return;
+  m.position.set(x, y, z); m.rotation.y = ry; B.group.add(m); ancien.visible = false;
 }
 
 /* ---------- Architectes des quatre mondes ---------- */
@@ -633,7 +642,7 @@ const BUILDERS = {
     p.push(part(new THREE.BoxGeometry(7, 3.2, 9.4), 0xc8884e, { y: 7.6 }, 0.03), part(new THREE.ConeGeometry(5.6, 3.6, 4), 0x6e3e1e, { y: 11.0, ry: Math.PI / 4 }, 0.05), part(new THREE.SphereGeometry(0.5, 10, 8), 0xf0b938, { y: 13.0 }, 0), part(new THREE.ConeGeometry(0.3, 1.1, 6), 0xf0b938, { y: 13.8 }, 0));
     for (const sx of [-12, 12]) p.push(part(new THREE.ConeGeometry(0.35, 1.2, 6), 0xf0b938, { x: sx, y: 9.9 }, 0));
     p.push(part(new THREE.BoxGeometry(3.2, 3.6, 0.2), 0x3a1d0c, { y: 3.0, z: 4.05 }, 0), part(new THREE.BoxGeometry(3.6, 0.4, 0.3), 0xD49A2A, { y: 4.9, z: 4.1 }, 0));
-    const palace = new THREE.Mesh(merge(p), M.vc()); palace.position.set(px, py, pz); B.addMesh(palace, { block: true });
+    const palace = new THREE.Mesh(merge(p), M.vc()); palace.position.set(px, py, pz); B.addMesh(palace, { block: true }); remplacer(B, palace, 'batiments:palais', px, py, pz, 0, 60);
     B.col.box(-14, pz - 6, 14, pz + 5.2); B.mapItems.push({ t: 'rect', x0: -14, z0: pz - 6, x1: 14, z1: pz + 6, c: '#9a3a1a' }); B.keep.push({ x: 0, z: pz, r: 15 });
     // bannières kita
     for (const sx of [-5, 5]) { const pole = mk(new THREE.CylinderGeometry(0.07, 0.08, 6, 6), M.wood(), { x: sx, y: py + 3, z: pz + 9.6 }); B.addMesh(pole); const ban = texturedPlane(1.2, 3.4, 'kita', { x: sx + 0.65, y: py + 4.1, z: pz + 9.6, amp: 0.06, freq: 4 }); ban.rotation.y = Math.PI / 2 * 0; B.addMesh(ban); B.col.circle(sx, pz + 9.6, 0.2); }
@@ -641,8 +650,9 @@ const BUILDERS = {
     const wallP = [], wy = 0.75, wc = 0xb8622e;
     const wall = (x0, z0, x1, z1) => { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, l = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0); wallP.push(part(new THREE.BoxGeometry(0.6, 1.5, l), wc, { x: cx, y: B.h(cx, cz) + wy - 0.05, z: cz, ry }, 0.05), part(new THREE.BoxGeometry(0.75, 0.15, l), 0xD49A2A, { x: cx, y: B.h(cx, cz) + 1.5, z: cz, ry }, 0)); B.col.box(Math.min(x0, x1) - 0.3, Math.min(z0, z1) - 0.3, Math.max(x0, x1) + 0.3, Math.max(z0, z1) + 0.3); B.mapItems.push({ t: 'rect', x0: Math.min(x0, x1) - 0.3, z0: Math.min(z0, z1) - 0.3, x1: Math.max(x0, x1) + 0.3, z1: Math.max(z0, z1) + 0.3, c: '#7a3a1a' }); };
     wall(-16, -29, -16, -12); wall(16, -29, 16, -12); wall(-16, -12, -3.6, -12); wall(3.6, -12, 16, -12);
-    B.addMesh(new THREE.Mesh(merge(wallP), M.vc()), { block: true });
-    for (const sx of [-3.6, 3.6]) { const tp = vcMesh([part(new THREE.BoxGeometry(1.0, 2.6, 1.0), 0x9a4a24, { y: 1.3 }), part(new THREE.ConeGeometry(0.4, 0.8, 4), 0xf0b938, { y: 3.0, ry: Math.PI / 4 })], M.vc()); tp.position.set(sx, B.h(sx, -12), -12); B.addMesh(tp); }
+    const murets = B.addMesh(new THREE.Mesh(merge(wallP), M.vc()), { block: true });
+    for (const s of [-1, 1]) { remplacer(B, murets, 'batiments:muret17', s * 16, B.h(s * 16, -20.5), -20.5, Math.PI / 2); remplacer(B, murets, 'batiments:muret12', s * 9.8, B.h(s * 9.8, -12), -12); }
+    for (const sx of [-3.6, 3.6]) { const tp = vcMesh([part(new THREE.BoxGeometry(1.0, 2.6, 1.0), 0x9a4a24, { y: 1.3 }), part(new THREE.ConeGeometry(0.4, 0.8, 4), 0xf0b938, { y: 3.0, ry: Math.PI / 4 })], M.vc()); tp.position.set(sx, B.h(sx, -12), -12); B.addMesh(tp); remplacer(B, tp, 'batiments:entree', sx, B.h(sx, -12), -12); }
     B.mapItems.push({ t: 'place', x: 0, z: -20, r: 7 });
     buildParasol(B, 0, -21);
     // maison du trésor (dja)
@@ -655,6 +665,8 @@ const BUILDERS = {
     for (let i = 0; i < 5; i++) B.place('djembe', 16 + i * 0.9, 6.5 - (i % 2) * 0.6, { ry: i, keep: false });
     // marché
     [[10, 22, 0.2], [14, 18, 1.2], [12, 27, 2.0], [-8, 20, 0.4]].forEach(([x, z, ry]) => B.tryPlace('stall', x, z, 1.3, { ry, col: 1.2, map: 'small' }));
+    // étalages bas sur nattes (Blender seulement) : simple décor, sans collision ni effet sur le placement du reste
+    [['vivres', 11.7, 21.9, 0.5], ['poterie', 8.1, 20.4, -0.5], ['poterie', 14.1, 22.2, 0.6], ['vivres', 8.4, 22.8, -0.2]].forEach(([n, x, z, ry]) => { const m = objetModele('batiments:sol_' + n, 1, 30); if (m) { m.position.set(x, B.h(x, z) + 0.02, z); m.rotation.y = ry; B.group.add(m); } });
     // maisons du village
     const houses = [[-9, 14], [9, 13], [-10, 25], [10, 32], [-15, 32], [16, 36], [-20, 18], [21, 11], [-6, 41], [-30, 14], [-34, 24], [29, 22], [33, 9], [-24, 30], [24, 30], [-38, 4], [37, -10], [-36, -8], [30, -24], [-18, -24], [6, 44], [-14, 44]];
     houses.forEach(([x, z]) => B.tryPlace('houseRect', x, z, 2.4, { ry: Math.atan2(-x, -z) + (B.rnd() - 0.5) * 0.3, col: 2.3, map: 'house', block: true }));
@@ -879,7 +891,7 @@ export class Bursts {
 /* ---------- Vent : déformation des sommets dans le shader ---------- */
 export const WIND = { time: { value: 0 } };
 // Modèles Blender qui remplacent un décor généré, monde par monde (distance : passage à la version allégée)
-const MODELES_MONDE = { akan: { houseRect: { nom: 'case', distance: 26 } },
+const MODELES_MONDE = { akan: { houseRect: { nom: 'case', distance: 26 }, stall: { noms: ['batiments:etal_vivres', 'batiments:etal_tissus', 'batiments:etal_poterie'], nom: 'decor:stall', distance: 18 } },
   gour: { baobab: { nom: 'decor:baobab_sec', distance: 32, vent: 'tree' }, bush: { nom: 'decor:bush_sec', distance: 14, vent: 'tree' } } }; // feuillages secs de la savane du Nord
 // Décor partagé par les quatre mondes : distance (m) de passage à la version allégée
 const MODELES_DECOR = { mango: { nom: 'manguier', distance: 24, vent: 'tree' } };

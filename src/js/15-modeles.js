@@ -10,7 +10,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const LOTS = {
   commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb' },
   decor: { decor: 'models/commun/decor.glb', manguier: 'models/akan/manguier.glb' }, // végétation, objets et animaux des quatre mondes
-  akan: { case: 'models/akan/case.glb' },
+  akan: { case: 'models/akan/case.glb', batiments: 'models/akan/batiments.glb' },
 };
 const DELAI_MAX = 12000; // ms : au-delà, on démarre avec les anciens visuels
 const prets = {}, enCours = {};
