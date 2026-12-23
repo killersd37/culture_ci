@@ -7,6 +7,7 @@ import './data/b-quests.js';
 import './data/c-fiches.js';
 import './data/d-minigames.js';
 import './js/20-core.js';
+import './js/25-sauvegarde.js';
 import './js/30-world.js';
 import './js/35-living.js';
 import './js/40-systems.js';

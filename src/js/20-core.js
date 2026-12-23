@@ -129,6 +129,13 @@ export class GameState {
     try { localStorage.setItem(SAVE.slot(this.slot), JSON.stringify(this.serialize())); }
     catch (e) { console.warn('Sauvegarde impossible', e); }
   }
+  /** Place une partie importée (déjà vérifiée) dans un emplacement. Faux si le navigateur refuse d'écrire. */
+  importSlot(n, d) {
+    try { localStorage.setItem(SAVE.slot(n), JSON.stringify(d)); } catch (e) { console.warn('Import impossible', e); return false; }
+    // La partie en mémoire écraserait l'import à la prochaine sauvegarde automatique : on la recharge
+    if (this.slot === n) this.loadSlot(n); else if (!this.meta().last) this.setLast(n);
+    return true;
+  }
   load() { const m = this.meta(); if (m.last && this.loadSlot(m.last)) return true; return false; }
 }
 
