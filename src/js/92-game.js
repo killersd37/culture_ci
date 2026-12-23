@@ -3,7 +3,7 @@ import { CONFIG, GRIOTS, IS_TOUCH, OBJECTS, WORLDS } from './10-config-data.js';
 import { chargerLot } from './15-modeles.js';
 import { VOICES } from '../data/a-story.js';
 import { XP } from '../data/b-quests.js';
-import { $, AudioEngine, FX, GameState, _v1, buildObjectModel, buildTrophy, clamp, damp, distToPolyline, esc, makeGriot, makePlayer } from './20-core.js';
+import { cadrer, $, AudioEngine, FX, GameState, _v1, buildObjectModel, buildTrophy, clamp, damp, distToPolyline, esc, makeGriot, makePlayer } from './20-core.js';
 import { Bursts, CameraRig, Engine, Player, WIND, World, tick } from './30-world.js';
 import { timePalette } from './35-living.js';
 import { Achievements, Director, Narrator, QuestManager, Rewards } from './40-systems.js';
@@ -179,7 +179,7 @@ export class Game {
     rec.talking = true; this.player.frozen = true; this.faceTo(rec.pos); this.player.h.play('bow', 0.9); this.player.vel && this.player.vel.set(0, 0);
     $('#dlg-name').textContent = o.name; $('#dlg-role').innerHTML = esc(o.role) + (o.fiction ? '<span class="fic-tag">Fiction</span>' : '');
     this.ui.openOverlay('dialog'); this.focusOn(rec);
-    this.preview.show($('#dlg-portrait'), o.human.root, 'portrait', o.human);
+    this.preview.show($('#dlg-portrait'), cadrer(o.human).root, 'portrait', o.human);
     this.audio.play('dialog'); this.renderPage();
   }
   renderPage() {

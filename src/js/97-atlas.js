@@ -4,7 +4,7 @@ import { BUILDINGS, CHAPTERS, NPCS, PLAQUES, ZONES } from '../data/a-story.js';
 import { ACHIEVEMENTS, QUESTS } from '../data/b-quests.js';
 import { MUSEUM_ROOMS, PISTES, ficheOf } from '../data/c-fiches.js';
 import { KORHOGO_MOTIFS, KORHOGO_NOTE, KORHOGO_PUZZLE, MG_INFO } from '../data/d-minigames.js';
-import { $, $$, AudioEngine, GameState, TUNICS, clamp, esc, makeNPC } from './20-core.js';
+import { cadrer, $, $$, AudioEngine, GameState, TUNICS, clamp, esc, makeNPC } from './20-core.js';
 import { PAL_KEYS, mixPal, periodName, setTimePalette, timePalette } from './35-living.js';
 import { CAT_NAMES, NPC_BY_ID, QUEST_BY_ID, ZONE_BY_ID } from './40-systems.js';
 import { BalafonGame, MG_CLASSES, MasksGame, WeavingGame, clothBg, drawMotif, shuffle } from './50-minigames.js';
@@ -264,7 +264,7 @@ Object.assign(MasksGame.prototype, {
 /* ---------------- 9 · Atelier du tissage : tisserande, temps, score ---------------- */
 const wvThreadsBase = WeavingGame.prototype.renderThreads, wvWeaveBase = WeavingGame.prototype.renderWeave, wvUpdateBase = WeavingGame.prototype.update;
 Object.assign(WeavingGame.prototype, {
-  weaverIcon() { const ui = this.mg.g.ui; return ui.iconCache.weaver ||= this.mg.g.preview.snapshot(() => { const h = makeNPC(NPC_BY_ID['akan-apprentie']); h.update(0.016, {}); return h.root; }, 'portrait', 128); },
+  weaverIcon() { const ui = this.mg.g.ui; return ui.iconCache.weaver ||= this.mg.g.preview.snapshot(() => { const h = cadrer(makeNPC(NPC_BY_ID['akan-apprentie'])); h.update(0.016, {}); return h.root; }, 'portrait', 128); },
   liveScore() { let ok = 0; this.woven.forEach((st, k) => st.forEach((c, r) => { if (this.strips[k][r] === c) ok++; })); return ok * 10; },
   hudHTML() { return `<div class="wv-hud"><img alt="" src="${this.weaverIcon()}"><div class="who"><b>Ahou, apprentie tisserande</b>Personnage fictif</div><span id="wv-time">Temps : ${fmtClock(this.elapsed || 0)}</span><span id="wv-score">Score : ${this.liveScore()}</span></div>`; },
   renderThreads() { wvThreadsBase.call(this); this.el.insertAdjacentHTML('afterbegin', this.hudHTML()); },

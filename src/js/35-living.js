@@ -215,7 +215,7 @@ Object.assign(World.prototype, {
     this.npcs = [];
     const q = this.state.settings.quality, visR = { low: 20, medium: 26, high: 32 }[q] || 26; this.npcVis = visR * visR; this.npcCap = { low: 5, medium: 8, high: 11 }[q] || 8;
     for (const d of NPCS[this.def.id] || []) {
-      const h = d.mentor ? makeGriot({ look: d.look }) : makeNPC(d);
+      const h = d.mentor ? makeGriot({ id: 'ancien', look: d.look }) : makeNPC(d, this.def.id);
       const [x, z] = this.findFree(d.x, d.z, 0.4);
       h.root.position.set(x, this.heightAt(x, z), z); h.root.rotation.y = d.face || 0; this.group.add(h.root);
       const rec = { kind: 'npc', id: d.id, def: d, h, pos: h.root.position, home: new THREE.Vector3(x, 0, z), face: d.face || 0, wait: Math.random() * 2, target: null, ri: 0,

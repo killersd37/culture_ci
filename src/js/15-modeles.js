@@ -8,7 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Sources (scripts Blender, références culturelles) : dossier cultureci_blender.
    ===================================================================== */
 const LOTS = {
-  commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb' },
+  commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb' },
   akan: { case: 'models/akan/case.glb', manguier: 'models/akan/manguier.glb' },
 };
 const DELAI_MAX = 12000; // ms : au-delà, on démarre avec les anciens visuels

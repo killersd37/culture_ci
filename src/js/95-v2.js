@@ -4,7 +4,7 @@ import { CHAPTERS, ITEMS, MENTOR, PLAQUES, QUESTIONS, STORY_SUBJECTS, VILLAGER_L
 import { ACHIEVEMENTS, LEVELS, QUESTS, XP } from '../data/b-quests.js';
 import { FICHES, MUSEUM_ROOMS, PISTES, UNESCO_BALAFON, UNESCO_ZAOULI, VERIF, ficheOf } from '../data/c-fiches.js';
 import { MG_INFO } from '../data/d-minigames.js';
-import { $, GameState, buildObjectModel, esc, hex, makeGriot, makeNPC, sharedMat } from './20-core.js';
+import { cadrer, $, GameState, buildObjectModel, esc, hex, makeGriot, makeNPC, sharedMat } from './20-core.js';
 import { exportSave, readSaveFile } from './25-sauvegarde.js';
 import { badgeTex, periodName } from './35-living.js';
 import { CAT_NAMES, NPC_BY_ID, QUEST_BY_ID } from './40-systems.js';
@@ -146,7 +146,7 @@ Object.assign(UI.prototype, {
     return `<div class="qmeta"><span>${Object.keys(S.achievements).length} / ${ACHIEVEMENTS.length} succès débloqués</span></div><div class="ach-grid">${ACHIEVEMENTS.map(a => { const t = S.achievements[a.id];
       return `<div class="ach ${t ? 'on' : ''}"><div class="ic">${a.icon}</div><div><b>${esc(a.name)}</b><small>${esc(a.desc)}</small>${t ? `<small style="display:block;color:#77d36a">✓ ${new Date(t).toLocaleDateString('fr-FR')}</small>` : ''}</div></div>`; }).join('')}</div>`;
   },
-  griotIcon(id) { return this.iconCache['g:' + id] ||= this.g.preview.snapshot(() => { const h = makeGriot(GRIOTS[id]); h.update(0.016, {}); return h.root; }, 'portrait', 128); },
+  griotIcon(id) { return this.iconCache['g:' + id] ||= this.g.preview.snapshot(() => { const h = cadrer(makeGriot(GRIOTS[id])); h.update(0.016, {}); return h.root; }, 'portrait', 128); },
   jr_recits() {
     const S = this.S, N = this.g.narrator;
     return `<h3 class="sec-h" style="margin-top:0">Les voix des anciens</h3>
@@ -320,7 +320,7 @@ Object.assign(Game.prototype, {
       pages.push({ t: 'Souviens-toi : je suis un personnage inventé pour ce voyage. Les informations sur le patrimoine, elles, sont dans les fiches du musée, avec leurs sources.', choices: [
         { label: 'Revoir le prologue', then: () => { this.afterDialog = () => this.director.play('prologue'); return null; } }, { label: 'Merci, Ancien', then: () => null }] });
     }
-    this.openConversation(rec, pages, { name: MENTOR.name, role: MENTOR.role, voice: 'ancien', human: makeGriot({ look: MENTOR.look }), npc: true, fiction: true });
+    this.openConversation(rec, pages, { name: MENTOR.name, role: MENTOR.role, voice: 'ancien', human: makeGriot({ id: 'ancien', look: MENTOR.look }), npc: true, fiction: true });
   },
   // ---------- Mini-jeux ----------
   onMinigameWin() { this.quests.check(); this.achievements.check(); },
@@ -369,7 +369,7 @@ Object.assign(Game.prototype, {
     const ring = [...Object.keys(GRIOTS), 'ancien'];
     ring.forEach((id, k) => {
       const a = k / ring.length * Math.PI * 2 + 0.24, x = c.x + Math.sin(a) * 5.6, z = c.z + Math.cos(a) * 5.6, y = w.heightAt(x, z);
-      const h = id === 'ancien' ? makeGriot({ look: MENTOR.look }) : makeGriot(GRIOTS[id]); h.root.position.set(x, y, z); h.root.rotation.y = Math.atan2(c.x - x, c.z - z); grp.add(h.root); hums.push(h);
+      const h = id === 'ancien' ? makeGriot({ id: 'ancien', look: MENTOR.look }) : makeGriot(GRIOTS[id]); h.root.position.set(x, y, z); h.root.rotation.y = Math.atan2(c.x - x, c.z - z); grp.add(h.root); hums.push(h);
       const rec = { id, pos: h.root.position, h }; if (id === 'ancien') extras.mentor = rec; else extras.griots.push(rec);
     });
     const fy = w.heightAt(c.x, c.z), fm = sharedMat('flame', () => new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -398,7 +398,7 @@ Object.assign(Game.prototype, {
     $('#story-title').textContent = `${g.name} — ${STORY_SUBJECTS[id] || ''}`;
     $('#story-meta').innerHTML = `${esc(WORLDS[g.world ?? OBJECTS[g.unlocks].world].name)} · ${esc(g.role)} <span class="fic-tag">Personnage fictif</span> · ${this.narrator.enabled ? '🔊 Voix de synthèse du navigateur' : '📝 Sous-titres (voix de synthèse désactivée ou indisponible)'}`;
     this.ui.openOverlay('story');
-    const hm = makeGriot(g); this.preview.show($('#story-portrait'), hm.root, 'portrait', hm);
+    const hm = cadrer(makeGriot(g)); this.preview.show($('#story-portrait'), hm.root, 'portrait', hm);
     this.storyPlay();
   },
   storyPlay() {
