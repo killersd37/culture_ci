@@ -443,7 +443,7 @@ export class Game {
     } else {
       const S = this.state;
       p.update(dt, this.input, this.rig.yaw, w);
-      this.rig.interior = !!w.inside && !w.isMuseum; // musée : caméra libre (murs gérés par les bloqueurs)
+      this.rig.interior = !!w.inside && !w.isMuseum; this.rig.plongee = w.caseOuverte ? 1.12 : 0.9; // musée : caméra libre (murs gérés par les bloqueurs)
       this.rig.update(dt, p, w);
       // caméra rapprochée pendant les dialogues
       this.focusK = damp(this.focusK, this.focus ? 1 : 0, 4, dt);

@@ -729,15 +729,16 @@ export function makePlayer(tunic = 'orange') {
   // Signature visuelle du jeune initié : tissu à motifs, bandoulière et accessoires visibles.
   return new Humanoid({ outfit: 'initie:' + tunic, skin: 0x5c3520, scarf: 0xD49A2A, bag: true, necklace: true, height: 1.02, pants: 0x3a2618 });
 }
-/** Personnage du monde Akan modélisé dans Blender ; null si le modèle manque (ancien visuel conservé) */
+/** Personnage modélisé dans Blender ; null si le modèle manque (ancien visuel conservé) */
 const GRIOTS_AKAN = new Set(['nanan', 'amenan', 'kouadio', 'ancien']);
 const akan = o => (PersonnageModele.possible() ? new PersonnageModele(o) : null);
 /** Rapproche de l'objectif un personnage modélisé, plus petit que l'ancien, pour les portraits */
 export function cadrer(h) { if (h.cadrage) h.root.position.set(...h.cadrage); return h; }
 export function makeGriot(g) {
   const L = g.look || {};
-  if (GRIOTS_AKAN.has(g.id)) {
-    const h = akan({ corps: L.female ? 'femme' : g.id === 'ancien' ? 'robe' : 'drape', tete: L.female ? 'femme' : 'age', coiffe: L.hat, coiffeCouleur: L.hatColor ?? 0xD49A2A, tissu: L.robe, peau: L.skin, canne: L.staff || 'wood', voute: 0.08, taille: L.female ? 0.95 : 0.98 });
+  if (g.look) {
+    // le grand drapé reste propre au monde akan ; ailleurs, robe ample ou tunique
+    const h = akan({ corps: L.female ? 'femme' : g.id !== 'ancien' && GRIOTS_AKAN.has(g.id) ? 'drape' : /^plain/.test(L.robe) ? 'tunique' : 'robe', tete: L.female ? 'femme' : 'age', coiffe: L.hat, coiffeCouleur: L.hatColor ?? 0xD49A2A, tissu: L.robe || 'kita', peau: L.skin, canne: L.staff || 'wood', voute: 0.08, taille: L.female ? 0.95 : 0.98 });
     if (h) return h;
   }
   const robe = L.robe || 'kita';
@@ -749,8 +750,8 @@ const NPC_SKINS = [0x5c3520, 0x4a2a18, 0x6b3f26, 0x3e2414, 0x55301c];
 export function makeNPC(d, monde = (d.id || '').startsWith('akan-') ? 'akan' : null) {
   const L = d.look || {};
   const h = (d.id || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  if (monde === 'akan') {
-    const p = akan({ corps: L.female ? 'femme' : L.robe || /^kita/.test(L.outfit) ? 'drape' : 'tunique', tete: L.female ? 'femme' : L.beard ? 'age' : 'homme', coiffe: L.hat || (L.female && !L.child ? 'headwrap' : 'none'), coiffeCouleur: L.hatColor ?? [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB][h % 4],
+  if (monde === 'akan' || !L.robe) {
+    const p = akan({ corps: L.female ? 'femme' : L.robe || /^kita/.test(L.outfit) ? 'drape' : monde !== 'akan' && /^(stripes|indigo|korhogo)/.test(L.outfit) ? 'robe' : 'tunique', tete: L.female ? 'femme' : L.beard ? 'age' : 'homme', coiffe: L.hat || (L.female && !L.child ? 'headwrap' : 'none'), coiffeCouleur: L.hatColor ?? [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB][h % 4],
       tissu: L.robe || L.outfit || 'tunic:vert', peau: L.skin ?? NPC_SKINS[h % NPC_SKINS.length], canne: L.staff || 'none', enfant: !!L.child, taille: L.child ? 0.68 : L.female ? 0.95 : 1 });
     if (p) return p;
   }
@@ -768,7 +769,7 @@ export function makeVillager(rnd, monde) {
     hatColor: palette[Math.floor(rnd() * palette.length)], skin: [0x5c3520, 0x4a2a18, 0x6b3f26, 0x3e2414, 0x70452d][Math.floor(rnd() * 5)],
     necklace: rnd() < 0.35, scarf: rnd() < 0.22 ? palette[Math.floor(rnd() * palette.length)] : null,
     height: 0.88 + rnd() * 0.16 };
-  return (monde === 'akan' && akan({ corps: female ? 'femme' : /^(kita|stripes)/.test(outfit) ? 'drape' : 'tunique', tete: female ? 'femme' : 'homme', coiffe: hat, coiffeCouleur: o.hatColor, tissu: outfit, peau: o.skin, canne: 'none', taille: o.height })) || new Humanoid(o);
+  return akan({ corps: female ? 'femme' : /^(kita|stripes)/.test(outfit) ? (monde === 'akan' ? 'drape' : 'robe') : 'tunique', tete: female ? 'femme' : 'homme', coiffe: hat, coiffeCouleur: o.hatColor, tissu: outfit, peau: o.skin, canne: 'none', taille: o.height }) || new Humanoid(o);
 }
 
 /* =====================================================================
@@ -1012,14 +1013,17 @@ const OBJECT_MODELS = {
   },
 };
 const ECHELLE_OBJET = { bia: 1.62 }; // modèles à taille réelle, agrandis à l'échelle des socles du jeu
+/** Les tissus des modèles reçoivent les textures du jeu (matière « toile_… ») */
+function habiller(o) { o?.traverse(m => { if (m.isMesh && m.material.name.startsWith('toile_')) m.material = M.cloth(m.material.name.slice(6)); }); return o; }
 export function buildObjectModel(id) {
-  const glb = ECHELLE_OBJET[id] && objetModele(id, ECHELLE_OBJET[id]); if (glb) return glb;
+  const glb = ECHELLE_OBJET[id] ? objetModele(id, ECHELLE_OBJET[id]) : habiller(objetModele('objets:' + OBJECTS[id].model, 1)); if (glb) return glb;
   const def = OBJECTS[id]; const g = OBJECT_MODELS[def.model] ? OBJECT_MODELS[def.model]() : null;
   if (g) return g;
   // Ressource de remplacement : jamais d'objet essentiel invisible
   const fb = new THREE.Group(); fb.add(mk(new THREE.IcosahedronGeometry(0.4, 1), M.gold(), { y: 0.6 })); return fb;
 }
 export function buildTrophy() {
+  const glb = objetModele('objets:trophee', 1); if (glb) return glb;
   const g = new THREE.Group(), G = M.gold();
   const prof = [[0, 0], [0.32, 0], [0.32, 0.06], [0.12, 0.12], [0.08, 0.35], [0.06, 0.5], [0.1, 0.56], [0.36, 0.72], [0.44, 1.05], [0.42, 1.1], [0.36, 0.78], [0, 0.66]].map(([x, y]) => new THREE.Vector2(x, y));
   g.add(mk(new THREE.LatheGeometry(prof, 32), G));

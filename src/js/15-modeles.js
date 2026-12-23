@@ -8,9 +8,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Sources (scripts Blender, références culturelles) : dossier cultureci_blender.
    ===================================================================== */
 const LOTS = {
-  commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb' },
+  commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb', objets: 'models/commun/objets.glb', communs: 'models/commun/communs.glb' },
   decor: { decor: 'models/commun/decor.glb', manguier: 'models/akan/manguier.glb' }, // végétation, objets et animaux des quatre mondes
-  akan: { case: 'models/akan/case.glb', batiments: 'models/akan/batiments.glb' },
+  akan: { case: 'models/akan/case.glb', batiments: 'models/akan/batiments.glb', cases_akan: 'models/akan/cases.glb' },
+  gour: { gour: 'models/gour/batiments.glb', cases_gour: 'models/gour/cases.glb' },
+  mande: { mande: 'models/mande/batiments.glb', cases_mande: 'models/mande/cases.glb' }, krou: { krou: 'models/krou/batiments.glb', cases_krou: 'models/krou/cases.glb' },
+  musee: { musee: 'models/musee/musee.glb' },
 };
 const DELAI_MAX = 12000; // ms : au-delà, on démarre avec les anciens visuels
 const prets = {}, enCours = {};
@@ -32,7 +35,7 @@ export function chargerLot(lot) {
 export const modele = nom => prets[nom] || null;
 
 /** Maillages d'un niveau de détail : [{ geometry, material }] */
-function niveau(nom, n) {
+export function niveau(nom, n) {
   const [fichier, piece] = nom.split(':'); // « decor:palm » : pièce d'un fichier groupé
   const racine = modele(fichier)?.scene.getObjectByName(`${piece || nomObjet[fichier]}_LOD${n}`), liste = [];
   racine?.traverse(o => { if (o.isMesh) liste.push(o); });
@@ -46,6 +49,15 @@ export function objetModele(nom, echelle, distance = 9) {
   const g = new THREE.Group(), lod = new THREE.LOD(), copie = l => { const n = new THREE.Group(); l.forEach(m => n.add(m.clone())); return n; };
   lod.addLevel(copie(pres), 0); if (loin.length) lod.addLevel(copie(loin), distance);
   lod.scale.setScalar(echelle); g.add(lod); return g;
+}
+
+/** Géométrie seule d'une pièce, pour garder une matière propre au jeu ; null si le modèle manque */
+export const geometrieModele = (nom, n = 0) => niveau(nom, n)[0]?.geometry || null;
+/** Colore une pièce claire (salles du musée) ; une seule matière par couleur */
+const teintes = {};
+export function teinter(objet, couleur) {
+  objet?.traverse(o => { if (o.isMesh) { const cle = o.material.name + couleur; o.material = teintes[cle] ||= Object.assign(o.material.clone(), { color: new THREE.Color(couleur) }); o.material.userData.keep = true; } });
+  return objet;
 }
 
 /** Copies multiples (cases, arbres) : détaillées près de la caméra, allégées au loin. Les positions viennent du jeu. */

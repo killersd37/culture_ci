@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG } from './10-config-data.js';
-import { CopiesModele, chargerLot, objetModele } from './15-modeles.js';
+import { CopiesModele, chargerLot, geometrieModele, objetModele } from './15-modeles.js';
+import { Case, CasesModele, planCase } from './16-cases.js';
 import { FX, M, MATS, _v1, _v2, angleLerp, buildObjectModel, clamp, damp, distToPolyline, fbm, hash2, hex, lerp, makeGriot, makePlayer, makeVillager, merge, mk, mulberry32, part, segment, sharedMat, smooth, vcMesh, vnoise, wavyPlane } from './20-core.js';
 
 /* =====================================================================
@@ -185,14 +186,17 @@ export class Colliders {
   _add(o, minx, minz, maxx, maxz) { this._cells(minx, minz, maxx, maxz, k => { let l = this.map.get(k); if (!l) this.map.set(k, l = []); l.push(o); }); }
   circle(x, z, r) { const o = { t: 0, x, z, r, s: 0 }; this._add(o, x - r, z - r, x + r, z + r); return o; }
   box(minx, minz, maxx, maxz) { const o = { t: 1, minx, minz, maxx, maxz, s: 0 }; this._add(o, minx, minz, maxx, maxz); return o; }
-  resolve(p, rad) {
+  /** Case où le joueur peut entrer ; plein cercle de rayon r pour tous les autres */
+  hutte(c) { const { x, z } = c.it, r = c.rayon, R = Math.max(r, c.portee), o = { t: 0, x, z, r, s: 0, c }; this._add(o, x - R, z - R, x + R, z + R); return o; }
+  resolve(p, rad, joueur = false) {
     for (let it = 0; it < 2; it++) {
       const st = ++this.stamp;
       this._cells(p.x - rad, p.z - rad, p.x + rad, p.z + rad, k => {
         const l = this.map.get(k); if (!l) return;
         for (const o of l) {
           if (o.s === st) continue; o.s = st;
-          if (o.t === 0) { const dx = p.x - o.x, dz = p.z - o.z, d2 = dx * dx + dz * dz, m = o.r + rad; if (d2 < m * m) { const d = Math.sqrt(d2) || 0.0001; p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
+          if (joueur && o.c) o.c.repousser(p, rad);
+          else if (o.t === 0) { const dx = p.x - o.x, dz = p.z - o.z, d2 = dx * dx + dz * dz, m = o.r + rad; if (d2 < m * m) { const d = Math.sqrt(d2) || 0.0001; p.x = o.x + dx / d * m; p.z = o.z + dz / d * m; } }
           else {
             const qx = clamp(p.x, o.minx, o.maxx), qz = clamp(p.z, o.minz, o.maxz), dx = p.x - qx, dz = p.z - qz, d2 = dx * dx + dz * dz;
             if (d2 > 0 && d2 < rad * rad) { const d = Math.sqrt(d2); p.x = qx + dx / d * rad; p.z = qz + dz / d * rad; }
@@ -217,7 +221,7 @@ export class World {
     this.group = new THREE.Group(); this.group.name = 'world:' + def.id;
     this.rnd = mulberry32(1000 + def.index * 7919); this.seed = 31 + def.index * 101;
     this.col = new Colliders(); this.inst = {}; this.keep = []; this.mapItems = []; this.treeDots = [];
-    this.griots = []; this.objects = []; this.interactables = []; this.villagers = []; this.camBlockers = []; this.proxies = []; this.updaters = [];
+    this.griots = []; this.objects = []; this.interactables = []; this.villagers = []; this.camBlockers = []; this.proxies = []; this.updaters = []; this.cases = []; this.lotsCases = [];
     this.paths = def.paths; this.rivers = def.rivers || []; this.bridges = []; this.time = 0;
     this.limit = CONFIG.worldRadius;
   }
@@ -232,7 +236,7 @@ export class World {
     for (const rv of this.rivers) { const d = distToPolyline(x, z, rv.pts); if (d < rv.w + 3.2) h = lerp(h, -1.5, smooth(rv.w + 3.2, rv.w - 0.4, d)); }
     return h;
   }
-  heightAt(x, z) { let y = this.h(x, z); for (const b of this.bridges) if (Math.abs(x - b.x) < b.w / 2 + 0.1 && Math.abs(z - b.z) < b.len / 2) y = Math.max(y, b.y); return y; }
+  heightAt(x, z) { let y = this.h(x, z); for (const b of this.bridges) if (Math.abs(x - b.x) < b.w / 2 + 0.1 && Math.abs(z - b.z) < b.len / 2) y = Math.max(y, b.y); for (const c of this.cases) if (Math.abs(x - c.it.x) < c.portee && Math.abs(z - c.it.z) < c.portee) { const s = c.sol(x, z); if (s !== null) return Math.max(y, s); } return y; }
   onBridge(x, z) { return this.bridges.some(b => Math.abs(x - b.x) < b.w / 2 && Math.abs(z - b.z) < b.len / 2 + 0.2); }
   inWater(x, z, pad = 0.25) { for (const rv of this.rivers) if (distToPolyline(x, z, rv.pts) < rv.w + pad) return true; return false; }
   walkable(x, z) { if (this.inWater(x, z) && !this.onBridge(x, z)) return false; return true; }
@@ -246,8 +250,10 @@ export class World {
   }
   place(kind, x, z, o = {}) {
     const s = o.s ?? 1, y = o.y ?? this.h(x, z) - (o.sink ?? 0.05);
-    (this.inst[kind] ||= []).push({ x, y, z, s, sy: o.sy ?? s, ry: o.ry ?? this.rnd() * Math.PI * 2, c: o.color ?? (0.9 + this.rnd() * 0.2) });
-    if (o.col) { this.col.circle(x, z, o.col * s); }
+    const it = { x, y, z, s, sy: o.sy ?? s, ry: o.ry ?? this.rnd() * Math.PI * 2, c: o.color ?? (0.9 + this.rnd() * 0.2) }; (this.inst[kind] ||= []).push(it);
+    const plan = !o.sacree && o.col && planCase(this.def.id, kind);
+    if (plan) { const c = it.case = new Case(plan, it, o.col * s); this.cases.push(c); this.col.hutte(c); }
+    else if (o.col) { this.col.circle(x, z, o.col * s); }
     if (o.keep !== false && (o.col || o.keepR)) this.keep.push({ x, z, r: (o.keepR ?? o.col * s) + 0.4 });
     if (o.map) this.mapItems.push({ t: o.map, x, z, r: (o.col || 1) * s });
     if (o.tree) this.treeDots.push(x, z);
@@ -310,9 +316,11 @@ export class World {
     if (this.def.mountains) this.buildMountains();
   }
   buildMountains() {
-    const parts = [], R = this.rnd;
+    const parts = [], R = this.rnd; let neuves = false;
     for (let i = 0; i < 9; i++) {
       const a = -Math.PI * 0.95 + i * (Math.PI * 1.25 / 8) + (R() - 0.5) * 0.2, d = 78 + R() * 25, hgt = 28 + R() * 26, rad = 22 + R() * 12;
+      const relief = objetModele('communs:montagne_' + 'abc'[i % 3], 1, 400);
+      if (relief) { relief.scale.set(rad * 1.12, hgt, rad * 1.12); relief.position.set(Math.cos(a) * d, -4, Math.sin(a) * d); relief.rotation.y = i * 2.1; relief.traverse(o => { o.castShadow = false; }); this.group.add(relief); neuves = true; }
       const geo = new THREE.ConeGeometry(rad, hgt, 9, 4), pp = geo.attributes.position;
       for (let k = 0; k < pp.count; k++) { const y = pp.getY(k); if (y < hgt / 2 - 0.1) { pp.setX(k, pp.getX(k) * (1 + (hash2(k, i, 3) - 0.5) * 0.35)); pp.setZ(k, pp.getZ(k) * (1 + (hash2(k, i, 5) - 0.5) * 0.35)); pp.setY(k, y + (hash2(k, i, 9) - 0.5) * 3); } }
       geo.translate(Math.cos(a) * d, hgt / 2 - 4, Math.sin(a) * d);
@@ -320,7 +328,7 @@ export class World {
       for (let k = 0; k < q.count; k += 3) { const yy = (q.getY(k) + q.getY(k + 1) + q.getY(k + 2)) / 3; c.set(yy > hgt * 0.62 ? 0x8a8a7a : yy > hgt * 0.3 ? 0x4e7a34 : 0x3c6a2a).multiplyScalar(0.9 + R() * 0.2); for (let j = 0; j < 3; j++) { cc[(k + j) * 3] = c.r; cc[(k + j) * 3 + 1] = c.g; cc[(k + j) * 3 + 2] = c.b; } }
       g2.setAttribute('color', new THREE.BufferAttribute(cc, 3)); g2.deleteAttribute('uv'); parts.push(g2);
     }
-    const m = new THREE.Mesh(mergeGeometries(parts), M.vc()); parts.forEach(p => p.dispose()); this.addMesh(m, { shadow: false });
+    const m = new THREE.Mesh(mergeGeometries(parts), M.vc()); parts.forEach(p => p.dispose()); this.addMesh(m, { shadow: false }); m.visible = !neuves;
   }
   buildWater() {
     const wm = sharedMat('water', () => { const t = FX.water(); return new THREE.MeshStandardMaterial({ color: 0x3f8c96, map: t, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.86 }); });
@@ -343,7 +351,8 @@ export class World {
       const p = [], n = Math.floor(b.len / 0.42);
       for (let i = 0; i <= n; i++) p.push(part(new THREE.BoxGeometry(b.w, 0.1, 0.36), i % 2 ? 0x7a5432 : 0x6a4628, { x: b.x, y: b.y - 0.05, z: b.z - b.len / 2 + i * 0.42 }, 0.1));
       for (const s of [-1, 1]) { p.push(part(new THREE.BoxGeometry(0.08, 0.08, b.len), 0x5a3a1c, { x: b.x + s * b.w / 2, y: b.y + 0.75, z: b.z })); for (let i = 0; i <= 5; i++) p.push(part(new THREE.CylinderGeometry(0.06, 0.07, 1.6, 5), 0x5a3a1c, { x: b.x + s * b.w / 2, y: b.y, z: b.z - b.len / 2 + i * b.len / 5 })); }
-      this.addMesh(new THREE.Mesh(merge(p), M.vc()));
+      const pont = this.addMesh(new THREE.Mesh(merge(p), M.vc()));
+      if (b.len === 10.5 && b.w === 2.6) remplacer(this, pont, 'communs:pont', b.x, b.y, b.z);
       this.mapItems.push({ t: 'bridge', x: b.x, z: b.z, r: b.len / 2, w: b.w });
     }
   }
@@ -360,7 +369,26 @@ export class World {
       placed++;
     }
   }
+  /** Oriente chaque case pour que sa porte reste dégagée et la pose au-dessus du terrain ; intérieurs attribués à tour de rôle */
+  preparerCases() {
+    const rang = {}, R = CONFIG.playerRadius;
+    const libre = c => {
+      for (let d = 0.45; d <= 1.5; d += 0.15) {
+        const p = c.monde(c.plan.px || 0, c.seuil + d / c.it.s), q = { x: p.x, z: p.z }; this.col.resolve(q, R, true);
+        if (Math.hypot(q.x - p.x, q.z - p.z) > 0.03 || !this.walkable(p.x, p.z)) return false;
+      }
+      return true;
+    };
+    for (const c of this.cases) {
+      const v = c.plan.ints; rang[v[0].nom] = (rang[v[0].nom] ?? -1) + 1; c.int = v[rang[v[0].nom] % v.length];
+      const ry = c.it.ry; for (let k = 0; k < 24; k++) { c.it.ry = ry + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.262; if (libre(c)) break; if (k === 23) c.it.ry = ry; }
+      let haut = -1e9; for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const p = c.monde(i * 0.68, j * 0.55); haut = Math.max(haut, this.h(p.x, p.z)); }
+      c.it.y = Math.max(c.it.y, haut + 0.05 - c.plan.sol * c.it.sy);
+    }
+  }
   flushInstances() {
+    this.preparerCases();
+    for (const k of ['grass', 'fern', 'bush', 'reed']) if (this.inst[k] && this.cases.length) this.inst[k] = this.inst[k].filter(p => !this.cases.some(c => Math.abs(p.x - c.it.x) < 5 && Math.abs(p.z - c.it.z) < 5 && c.contient(p.x, p.z, k === 'bush' ? 1.8 : 0.8))); // rien ne pousse dans une case ni devant sa porte
     const NOSHADOW = new Set(['grass', 'reed', 'fern']);
     for (const [kind, list] of Object.entries(this.inst)) {
       if (!list.length) continue;
@@ -375,11 +403,18 @@ export class World {
       im.computeBoundingSphere(); im.castShadow = !NOSHADOW.has(kind); im.receiveShadow = true; im.name = 'inst:' + kind;
       const glb = MODELES_MONDE[this.def.id]?.[kind] || MODELES_DECOR[kind];
       const noms = glb && [glb.noms, [glb.nom]].find(l => l?.every(n => n && CopiesModele.possible(n))); // plusieurs noms : variantes attribuées à tour de rôle
-      if (noms) {
-        const mats = list.map((_, i) => new THREE.Matrix4().fromArray(im.instanceMatrix.array, i * 16)), cols = list.map((_, i) => new THREE.Color().fromArray(im.instanceColor.array, i * 3));
-        noms.forEach((nom, v) => {
+      const ouvertes = list.some(it => it.case);
+      if (noms || ouvertes) {
+        const de = l => l.map((it, i) => [it, i]).filter(([it]) => !it.case).map(([, i]) => i), rang = de(list), tous = list.map((_, i) => i).filter(i => list[i].case);
+        const matrice = i => new THREE.Matrix4().fromArray(im.instanceMatrix.array, i * 16), couleur = i => new THREE.Color().fromArray(im.instanceColor.array, i * 3), mul = this.state.settings.quality === 'high' ? 1.8 : 1;
+        if (ouvertes) {
+          const lot = new CasesModele(list[tous[0]].case.plan, tous.map(i => list[i].case), tous.map(matrice), tous.map(couleur), 24 * mul, 16);
+          lot.maillages.forEach(m => this.group.add(m)); this.group.add(lot.obstacle); this.camBlockers.push(lot.obstacle); lot.trier(1, this.engine.camera.position); this.lotsCases.push(lot); this.updaters.push(dt => lot.trier(dt, this.engine.camera.position));
+        }
+        const mats = rang.map(matrice), cols = rang.map(couleur);
+        (noms || []).forEach((nom, v) => {
           const lot = l => l.filter((_, i) => i % noms.length === v); if (!lot(mats).length) return;
-          const copies = new CopiesModele(nom, lot(mats), lot(cols), glb.distance * (this.state.settings.quality === 'high' ? 1.8 : 1), glb.vent ? windMat(glb.vent, true) : null);
+          const copies = new CopiesModele(nom, lot(mats), lot(cols), glb.distance * mul, glb.vent ? windMat(glb.vent, true) : null);
           copies.maillages.forEach(m => { m.castShadow = !NOSHADOW.has(kind); this.group.add(m); }); copies.trier(1, this.engine.camera.position);
           this.updaters.push(dt => copies.trier(dt, this.engine.camera.position));
         });
@@ -412,7 +447,7 @@ export class World {
       const [x, z] = od.pos, y = this.h(x, z);
       const root = new THREE.Group(); root.position.set(x, y, z); this.group.add(root);
       const ped = vcMesh([part(new THREE.CylinderGeometry(0.62, 0.72, 0.36, 10), 0x8a7e70, { y: 0.15 }, 0.08), part(new THREE.CylinderGeometry(0.66, 0.66, 0.06, 10), 0x6e655a, { y: 0.36 }, 0.05), part(new THREE.TorusGeometry(0.64, 0.025, 6, 20), 0xD49A2A, { y: 0.34, rx: Math.PI / 2 }, 0)], M.vc());
-      root.add(ped);
+      const socle = objetModele('communs:socle', 1, 14); root.add(socle || ped);
       const holder = new THREE.Group(); holder.position.y = 0.4; root.add(holder);
       const model = buildObjectModel(od.id); holder.add(model);
       model.traverse(o => { if (o.isMesh) { o.userData.orig = o.material; o.castShadow = true; } });
@@ -459,7 +494,8 @@ export class World {
     for (let i = 0; i < 6; i++) {
       const b = new THREE.Group(); const wingG = new THREE.BufferGeometry(); wingG.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.15, 0, 0, 0.2, 0.9, 0, 0], 3)); wingG.computeVertexNormals();
       const mat = sharedMat('bird', () => new THREE.MeshBasicMaterial({ color: 0x1e1610, side: THREE.DoubleSide }));
-      const l = new THREE.Mesh(wingG, mat), r = new THREE.Mesh(wingG, mat); r.scale.x = -1; b.add(l, r); b.add(new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.5, 4).rotateX(Math.PI / 2), mat));
+      const aile = geometrieModele('communs:oiseau_aile'), corps = geometrieModele('communs:oiseau_corps'), neuf = aile && corps && M.vcSmooth();
+      const l = new THREE.Mesh(neuf ? aile : wingG, neuf || mat), r = new THREE.Mesh(neuf ? aile : wingG, neuf || mat); r.scale.x = -1; b.add(l, r); b.add(new THREE.Mesh(neuf ? corps : new THREE.ConeGeometry(0.08, 0.5, 4).rotateX(Math.PI / 2), neuf || mat));
       b.userData = { l, r, rad: 14 + Math.random() * 22, h: 16 + Math.random() * 10, sp: 0.15 + Math.random() * 0.15, ph: Math.random() * 6, cx: (Math.random() - 0.5) * 30, cz: (Math.random() - 0.5) * 30 };
       b.scale.setScalar(1.4); this.group.add(b); this.birds.push(b);
     }
@@ -467,7 +503,7 @@ export class World {
     const cm = sharedMat('cloud', () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true, emissive: 0x777777, fog: false }));
     for (let i = 0; i < 9; i++) {
       const parts = []; const R = this.rnd; for (let k = 0; k < 5; k++) parts.push(part(new THREE.IcosahedronGeometry(4 + R() * 4, 0), 0xffffff, { x: k * 5 - 10, y: R() * 2, z: (R() - 0.5) * 6, sy: 0.55 }, 0.04));
-      const m = new THREE.Mesh(merge(parts), cm); const a = R() * 6.28, d = 90 + R() * 120; m.position.set(Math.cos(a) * d, 70 + R() * 30, Math.sin(a) * d); m.userData.sp = 0.6 + R(); this.group.add(m); this.clouds.push(m);
+      const m = new THREE.Mesh(geometrieModele('communs:nuage_' + 'ab'[i % 2]) || merge(parts), cm); const a = R() * 6.28, d = 90 + R() * 120; m.position.set(Math.cos(a) * d, 70 + R() * 30, Math.sin(a) * d); m.userData.sp = 0.6 + R(); this.group.add(m); this.clouds.push(m);
     }
   }
   buildParticles() {
@@ -482,7 +518,7 @@ export class World {
       const [fx, fz] = this.fireSpot, fy = this.h(fx, fz);
       const stones = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; stones.push(part(new THREE.DodecahedronGeometry(0.2, 0), 0x6a645c, { x: Math.cos(a) * 0.6, y: 0.1, z: Math.sin(a) * 0.6 }, 0.15)); }
       for (let i = 0; i < 3; i++) stones.push(part(new THREE.CylinderGeometry(0.07, 0.07, 1.0, 5), 0x4a2e18, { y: 0.15, rz: Math.PI / 2, ry: i * 1.05 }));
-      const st = new THREE.Mesh(merge(stones), M.vc()); st.position.set(fx, fy, fz); this.addMesh(st);
+      const st = new THREE.Mesh(merge(stones), M.vc()); st.position.set(fx, fy, fz); this.addMesh(st); remplacer(this, st, 'communs:feu', fx, fy, fz, 0, 20);
       const fm = sharedMat('flame', () => new THREE.MeshBasicMaterial({ color: 0xffa030, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
       this.flames = []; for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.22 - i * 0.04, 0.8, 6), fm); f.position.set(fx + (i - 1) * 0.12, fy + 0.45, fz + (i % 2) * 0.1); this.group.add(f); this.flames.push(f); }
       this.fireLight = new THREE.PointLight(0xff9a40, 8, 12, 2); this.fireLight.position.set(fx, fy + 1.2, fz); this.group.add(this.fireLight);
@@ -490,6 +526,7 @@ export class World {
       const sm = new THREE.SpriteMaterial({ map: FX.glow(), color: 0x9a9a9a, transparent: true, opacity: 0.25, depthWrite: false });
       this.smoke = []; for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(sm); s.userData.t = i / 6; s.userData.base = new THREE.Vector3(fx, fy + 1, fz); this.group.add(s); this.smoke.push(s); }
     }
+    this.foyerCase = new THREE.PointLight(0xff9a48, 0, 7, 2); this.group.add(this.foyerCase); // feu de la case où l'on se trouve
     this.halo = new THREE.PointLight(0xffc870, 0, 9, 2); this.group.add(this.halo);
   }
   buildMapLayer() {
@@ -594,6 +631,7 @@ function buildLoom(B, x, z, ry, warpColor = 0xe8b030) {
   p.push(part(new THREE.BoxGeometry(0.4, 0.3, 0.4), 0x7a7066, { y: 0.15, z: 7.4 }, 0.1), part(new THREE.BoxGeometry(0.5, 0.35, 0.4), 0x6a4426, { y: 0.18, z: -1.1 }, 0.1));
   const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, y, z); m.rotation.y = ry; B.addMesh(m);
   const cloth = texturedPlane(0.34, 0.9, 'kita', { amp: 0.005, y: 0.95 }); cloth.rotation.set(-Math.PI / 2, 0, 0); cloth.position.set(0, 0.96, 0.9); m.add(cloth);
+  if (B.def.id === 'mande') remplacer(B, m, 'mande:metier', x, y, z, ry, 24);
   if (B.def.id === 'akan') remplacer(B, m, warpColor === 0xc0392b ? 'batiments:metier_rouge' : 'batiments:metier_or', x, y, z, ry, 24);
   B.col.circle(x, z, 0.9); B.keep.push({ x, z, r: 1.6 }); B.mapItems.push({ t: 'small', x, z, r: 0.9 });
 }
@@ -601,7 +639,7 @@ function buildShed(B, x, z, w, d, ry = 0, roof = 0x9e8a4e) {
   const p = [], y = B.h(x, z);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(part(new THREE.CylinderGeometry(0.08, 0.1, 2.4, 5), 0x5a3a1c, { x: sx * w / 2, y: 1.2, z: sz * d / 2 }));
   p.push(part(new THREE.BoxGeometry(w + 1.2, 0.3, d + 1.2), roof, { y: 2.5 }, 0.15), part(new THREE.BoxGeometry(w + 0.6, 0.3, d + 0.6), roof, { y: 2.75 }, 0.15));
-  const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, y, z); m.rotation.y = ry; B.addMesh(m, { block: true }); if (B.def.id === 'akan') remplacer(B, m, 'batiments:abri_fil', x, y, z, ry, 30);
+  const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, y, z); m.rotation.y = ry; B.addMesh(m, { block: true }); if (B.def.id === 'akan') remplacer(B, m, 'batiments:abri_fil', x, y, z, ry, 30); if (B.def.id === 'gour') remplacer(B, m, 'gour:abri_sculpteur', x, y, z, ry, 30);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const c = Math.cos(ry), s = Math.sin(ry), lx = sx * w / 2, lz = sz * d / 2; B.col.circle(x + lx * c + lz * s, z - lx * s + lz * c, 0.2); }
   B.keep.push({ x, z, r: Math.max(w, d) / 2 + 0.5 }); B.mapItems.push({ t: 'small', x, z, r: Math.max(w, d) / 2 });
   return m;
@@ -609,7 +647,8 @@ function buildShed(B, x, z, w, d, ry = 0, roof = 0x9e8a4e) {
 function buildFrame(B, x, z, ry, key) {
   const p = [part(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 5), 0x5a3a1c, { x: -0.7, y: 1.0 }), part(new THREE.CylinderGeometry(0.04, 0.05, 2.0, 5), 0x5a3a1c, { x: 0.7, y: 1.0 }), part(new THREE.CylinderGeometry(0.03, 0.03, 1.5, 5), 0x5a3a1c, { y: 1.95, rz: Math.PI / 2 })];
   const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, B.h(x, z), z); m.rotation.y = ry; B.addMesh(m);
-  m.add(texturedPlane(1.3, 1.45, key, { y: 1.2, amp: 0.04 }));
+  const toile = new THREE.Group(); toile.position.copy(m.position); toile.rotation.y = ry; toile.add(texturedPlane(1.3, 1.45, key, { y: 1.2, amp: 0.04 })); B.group.add(toile); // le tissu reste celui du jeu
+  remplacer(B, m, B.def.id + ':cadre', x, m.position.y, z, ry, 20);
   B.col.circle(x, z, 0.6); B.keep.push({ x, z, r: 1.1 });
 }
 function buildParasol(B, x, z) {
@@ -702,11 +741,11 @@ const BUILDERS = {
     B.place('mango', -8, 4, { s: 1.3, col: 1.0, tree: true }); B.mapItems.push({ t: 'place', x: 0, z: 1, r: 7 });
     for (let i = 0; i < 3; i++) B.place('log', -6 + i * 2.6, 7.5, { ry: 0.1 * i, col: 0.35, keep: false });
     // case des masques au pied de la montagne
-    B.place('hutRound', -28, -27, { s: 1.1, col: 1.8, map: 'hut', block: true, ry: 0.7 });
+    B.place('hutRound', -28, -27, { sacree: true, s: 1.1, col: 1.8, map: 'hut', block: true, ry: 0.7 });
     for (let i = 0; i < 9; i++) { const a = 0.3 + i * 0.5; B.place('stake', -28 + Math.cos(a) * 4.2, -27 + Math.sin(a) * 4.2, { ry: -a, keep: false, s: 0.8 }); }
     // place de danse du Zaouli
     B.mapItems.push({ t: 'place', x: 25, z: -7, r: 6 });
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(5.5, 32), new THREE.MeshStandardMaterial({ color: 0xa8582a, roughness: 1 })); disc.rotation.x = -Math.PI / 2; disc.position.set(25, B.h(25, -7) + 0.06, -7); disc.receiveShadow = true; B.group.add(disc);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(5.5, 32), new THREE.MeshStandardMaterial({ color: 0xa8582a, roughness: 1 })); disc.rotation.x = -Math.PI / 2; disc.position.set(25, B.h(25, -7) + 0.06, -7); disc.receiveShadow = true; B.group.add(disc); remplacer(B, disc, 'mande:place_danse', 25, B.h(25, -7), -7);
     for (let i = 0; i < 6; i++) { const a = i / 6 * 6.28 + 0.4; B.place('djembe', 25 + Math.cos(a) * 6.3, -7 + Math.sin(a) * 6.3, { col: 0.35, keep: false }); }
     B.place('log', 31.5, -3, { ry: 0.9, col: 0.4, keep: false }); B.place('log', 19, -12, { ry: 2.2, col: 0.4, keep: false });
     // tisserands de l'autre rive
@@ -714,7 +753,7 @@ const BUILDERS = {
     buildLoom(B, -2, 42, 1.3, 0x2a4a9a);
     [[-11, 39.5], [-10, 40.6], [-12, 41]].forEach(([x, z]) => B.place('jar', x, z, { s: 1.1, col: 0.4, keep: false, color: 0.45 }));
     // rizières
-    for (const [x, z, w, d] of [[22, 22, 9, 4], [-28, 16, 10, 4], [32, 25, 6, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d, 1, 1), new THREE.MeshStandardMaterial({ color: 0x8fc04a, roughness: 0.6 })); m.rotation.x = -Math.PI / 2; m.position.set(x, B.h(x, z) + 0.08, z); m.receiveShadow = true; B.group.add(m); }
+    for (const [x, z, w, d] of [[22, 22, 9, 4], [-28, 16, 10, 4], [32, 25, 6, 3]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d, 1, 1), new THREE.MeshStandardMaterial({ color: 0x8fc04a, roughness: 0.6 })); m.rotation.x = -Math.PI / 2; m.position.set(x, B.h(x, z) + 0.08, z); m.receiveShadow = true; B.group.add(m); remplacer(B, m, `mande:riz_${w}x${d}`, x, B.h(x, z) + 0.05, z, 0, 26); }
     // villages
     const comp = [[12, 10], [-14, 12], [12, -14], [-6, -14], [-20, -4], [20, 8], [-32, 4], [34, -20], [-36, -14], [6, 22], [-18, 24]];
     comp.forEach(([cx, cz]) => { for (let k = 0; k < 3; k++) { const a = k * 2.1 + B.rnd(), r = 3.4 + B.rnd() * 1.4, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r; B.tryPlace('hutRound', x, z, 1.8, { col: 1.7, map: 'hut', block: true, s: 0.9 + B.rnd() * 0.2, ry: Math.atan2(cx - x, cz - z) }); } });
@@ -730,12 +769,12 @@ const BUILDERS = {
     B.tryPlace('houseKrou', -20.5, 14, 2.4, { ry: 2.6, col: 2.3, map: 'house', block: true });
     buildFrame(B, -23.5, 10.5, 1.0, 'raphia'); buildFrame(B, -17, 6, -0.2, 'raphia');
     // clairière des masques wè
-    B.tryPlace('hutRound', 30.5, -13.5, 1.8, { col: 1.7, map: 'hut', block: true, ry: -2.4 });
+    B.tryPlace('hutRound', 30.5, -13.5, 1.8, { sacree: true, col: 1.7, map: 'hut', block: true, ry: -2.4 });
     for (let i = 0; i < 7; i++) { const a = -2.4 + i * 0.5; B.place('stake', 27 + Math.cos(a) * 7, -17 + Math.sin(a) * 7, { ry: -a, keep: false, s: 0.8 }); }
     // fromager géant près de la rivière + pirogue
     B.place('kapok', -34, -23, { s: 1.2, col: 1.2, tree: true });
-    const pir = vcMesh([part(new THREE.CylinderGeometry(0.5, 0.5, 5, 10, 1, true, 0, Math.PI), 0x5a3a1c, { rz: Math.PI / 2, rx: Math.PI, sz: 0.7 }, 0.08), part(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 4), 0x8a6a40, { y: 0.3, rz: 1.2, z: 0.3 })], M.vc());
-    pir.position.set(-41.2, CONFIG.waterY + 0.35, -30); pir.rotation.y = 0.3; B.addMesh(pir);
+    const pir = objetModele('krou:pirogue', 1, 30) || vcMesh([part(new THREE.CylinderGeometry(0.5, 0.5, 5, 10, 1, true, 0, Math.PI), 0x5a3a1c, { rz: Math.PI / 2, rx: Math.PI, sz: 0.7 }, 0.08), part(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 4), 0x8a6a40, { y: 0.3, rz: 1.2, z: 0.3 })], M.vc());
+    pir.position.set(-41.2, CONFIG.waterY + 0.35, -30); pir.rotation.y = 0.3; B.group.add(pir);
     B.updaters.push((dt, t) => { pir.position.y = CONFIG.waterY + 0.3 + Math.sin(t * 1.3) * 0.04; pir.rotation.z = Math.sin(t * 0.9) * 0.03; });
     B.scatter('jar', 10, { rMax: 16, r: 0.5, col: 0.35, center: [0, 2] }); B.scatter('mortar', 6, { rMax: 15, r: 0.5, col: 0.3, center: [0, 2] });
     B.fireSpot = [-1, 6]; B.keep.push({ x: -1, z: 6, r: 1.5 });
@@ -817,7 +856,7 @@ export class Player {
     let nx = ox + this.vel.x * dt, nz = oz + this.vel.y * dt;
     if (!world.walkable(nx, nz)) { if (world.walkable(nx, oz)) nz = oz; else if (world.walkable(ox, nz)) nx = ox; else { nx = ox; nz = oz; } }
     this.pos.x = nx; this.pos.z = nz;
-    world.col.resolve(this.pos, CONFIG.playerRadius);
+    world.col.resolve(this.pos, CONFIG.playerRadius, true);
     if (!world.walkable(this.pos.x, this.pos.z)) { this.pos.x = ox; this.pos.z = oz; }
     const r = Math.hypot(this.pos.x, this.pos.z); if (r > world.limit) { this.pos.x *= world.limit / r; this.pos.z *= world.limit / r; }
     const moved = Math.hypot(this.pos.x - ox, this.pos.z - oz); this.speed = moved / Math.max(dt, 1e-4);
@@ -855,10 +894,10 @@ export class CameraRig {
     this.head.set(player.pos.x, player.pos.y + 1.45, player.pos.z);
     // intérieur (bâtiment, musée) : caméra plus haute et plus proche, toit masqué
     this.ik = instant ? (this.interior ? 1 : 0) : damp(this.ik || 0, this.interior ? 1 : 0, 4, dt);
-    const pitch = lerp(this.pitch, Math.max(this.pitch, 0.9), this.ik);
+    const pitch = lerp(this.pitch, Math.max(this.pitch, this.plongee || 0.9), this.ik);
     this.dir.set(Math.sin(this.yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(this.yaw) * Math.cos(pitch));
-    let d = lerp(this.dist, Math.min(this.dist, 7), this.ik);
-    if (this.blockers.length && this.ik < 0.5) { this.ray.set(this.head, this.dir); this.ray.far = d; const hit = this.ray.intersectObjects(this.blockers, false)[0]; if (hit) d = Math.max(1.2, hit.distance - 0.35); }
+    let d = lerp(this.dist, Math.min(this.dist, this.plongee > 1 ? 5.4 : 7), this.ik);
+    if (this.blockers.length && this.ik < 0.5) { this.ray.set(this.head, this.dir); this.ray.far = d; const hit = this.ray.intersectObjects(this.blockers, false).find(t => !world.caseOuverte || t.object.userData.cases?.[t.instanceId] !== world.caseOuverte); if (hit) d = Math.max(1.2, hit.distance - 0.35); }
     this.cur = instant ? d : (d < this.cur ? damp(this.cur, d, 18, dt) : damp(this.cur, d, 3, dt));
     const des = _v1.copy(this.head).addScaledVector(this.dir, this.cur);
     const gy = world.heightAt(des.x, des.z) + 0.6; if (des.y < gy) des.y = gy;
@@ -893,7 +932,8 @@ export class Bursts {
 export const WIND = { time: { value: 0 } };
 // Modèles Blender qui remplacent un décor généré, monde par monde (distance : passage à la version allégée)
 const MODELES_MONDE = { akan: { houseRect: { nom: 'case', distance: 26 }, stall: { noms: ['batiments:etal_vivres', 'batiments:etal_tissus', 'batiments:etal_poterie'], nom: 'decor:stall', distance: 18 } },
-  gour: { baobab: { nom: 'decor:baobab_sec', distance: 32, vent: 'tree' }, bush: { nom: 'decor:bush_sec', distance: 14, vent: 'tree' } } }; // feuillages secs de la savane du Nord
+  gour: { hutRound: { nom: 'gour:case', distance: 24 }, hutPainted: { nom: 'gour:case_peinte', distance: 24 }, granary: { nom: 'gour:grenier', distance: 22 }, baobab: { nom: 'decor:baobab_sec', distance: 32, vent: 'tree' }, bush: { nom: 'decor:bush_sec', distance: 14, vent: 'tree' } },
+  mande: { hutRound: { nom: 'mande:case', distance: 24 } }, krou: { houseKrou: { nom: 'krou:maison', distance: 26 }, hutRound: { nom: 'krou:case', distance: 24 } } }; // feuillages secs de la savane du Nord
 // Décor partagé par les quatre mondes : distance (m) de passage à la version allégée
 const MODELES_DECOR = { mango: { nom: 'manguier', distance: 24, vent: 'tree' } };
 for (const [k, distance] of Object.entries({ baobab: 32, palm: 24, tropical: 28, kapok: 38, acacia: 26, karite: 24, bush: 14, banana: 18 })) MODELES_DECOR[k] = { nom: 'decor:' + k, distance, vent: 'tree' };

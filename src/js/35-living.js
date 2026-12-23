@@ -95,7 +95,7 @@ Object.assign(World.prototype, {
     side('-z', x0, z0, x1, z0); side('+z', x0, z1, x1, z1); side('-x', x0, z0, x0, z1); side('+x', x1, z0, x1, z1);
     const walls = new THREE.Mesh(merge(parts), M.vc()); walls.position.set(x, y, z); this.addMesh(walls);
     // modèle Blender (murs, sol, mobilier ; toit à part) : l'ancien visuel est caché, collisions et zones inchangées
-    const neuf = this.def.id === 'akan' && objetModele(`batiments:${b.id}`, 1, 30), neufToit = neuf && objetModele(`batiments:${b.id}_toit`, 1, 30);
+    const fichier = this.def.id === 'akan' ? 'batiments' : this.def.id, neuf = objetModele(`${fichier}:${b.id}`, 1, 30), neufToit = neuf && objetModele(`${fichier}:${b.id}_toit`, 1, 30);
     if (neuf) { neuf.position.set(x, y, z); this.group.add(neuf); walls.visible = false; }
     // sol
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(w - T, d - T), b.floor && b.floor !== 'plain' ? M.cloth(b.floor) : new THREE.MeshStandardMaterial({ color: 0x9a6a3e, roughness: 1 }));
@@ -151,14 +151,15 @@ Object.assign(World.prototype, {
     if (s.game === 'korhogo') {
       mesh = vcMesh([part(new THREE.BoxGeometry(1.6, 0.08, 1.0), 0x6a4426, { y: 0.62 }), ...[-0.7, 0.7].flatMap(sx => [-0.4, 0.4].map(sz => part(new THREE.BoxGeometry(0.07, 0.62, 0.07), 0x4a2e18, { x: sx, y: 0.31, z: sz }))),
         part(new THREE.CylinderGeometry(0.07, 0.06, 0.12, 8), 0x3a2414, { x: 0.6, y: 0.72, z: 0.3 }), part(new THREE.CylinderGeometry(0.07, 0.06, 0.12, 8), 0x8a5a2a, { x: 0.6, y: 0.72, z: 0.1 })], M.vc());
-      const cl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), M.cloth('korhogo')); cl.rotation.x = -Math.PI / 2; cl.position.set(-0.1, 0.67, 0); mesh.add(cl);
+      const cl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8), M.cloth('korhogo')); cl.rotation.x = -Math.PI / 2; cl.position.set(-0.1, 0.67, 0);
+      mesh = objetModele('gour:table_peintre', 1, 18) || mesh; mesh.add(cl);
       this.col.box(s.x - 0.8, s.z - 0.5, s.x + 0.8, s.z + 0.5);
     } else if (s.game === 'balafon') {
       mesh = buildObjectModel('balafon'); mesh.scale.setScalar(1.7); this.col.circle(s.x, s.z, 0.75);
     } else if (s.game === 'masks') {
       const P = [part(new THREE.BoxGeometry(1.8, 0.08, 0.8), 0x4a2e18, { y: 0.72 }), ...[-0.8, 0.8].flatMap(sx => [-0.3, 0.3].map(sz => part(new THREE.BoxGeometry(0.07, 0.72, 0.07), 0x3a2414, { x: sx, y: 0.36, z: sz })))];
       for (let i = 0; i < 4; i++) P.push(part(new THREE.ConeGeometry(0.18, 0.42, 8), [0xb8322a, 0xD49A2A, 0x234E36, 0xF9F5EB][i], { x: -0.63 + i * 0.42, y: 0.97 }, 0.1));
-      mesh = vcMesh(P, M.vc()); this.col.box(s.x - 0.9, s.z - 0.4, s.x + 0.9, s.z + 0.4);
+      mesh = objetModele('krou:table_masques', 1, 18) || vcMesh(P, M.vc()); this.col.box(s.x - 0.9, s.z - 0.4, s.x + 0.9, s.z + 0.4);
     } else { mesh = new THREE.Group(); }
     mesh.position.set(s.x, y, s.z); mesh.rotation.y = s.ry || 0; this.group.add(mesh);
     const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex('game', '★', '#7fd0ff'), depthWrite: false })); mark.scale.setScalar(0.55); mark.position.set(s.x, y + 2.1, s.z); this.group.add(mark);
@@ -171,7 +172,8 @@ Object.assign(World.prototype, {
     const stand = vcMesh([part(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 6), 0x3a2414, { y: 0.55 }), part(new THREE.BoxGeometry(0.9, 0.62, 0.06), 0x2a1a0e, { y: 1.25, rx: -0.3 }, 0)], M.vc());
     stand.position.set(p.x, y, p.z); stand.rotation.y = Math.atan2(b.x - p.x, b.z - p.z) + Math.PI; this.addMesh(stand);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.54), new THREE.MeshBasicMaterial({ map: signTex(p.title, 512, 340, '#f3e6c4', '#3a1d06') }));
-    face.position.set(0, 1.26, 0.04); face.rotation.x = -0.3; stand.add(face);
+    face.position.set(0, 1.26, 0.04); face.rotation.x = -0.3;
+    const support = objetModele('communs:panneau', 1, 18); if (support) { support.position.copy(stand.position); support.rotation.y = stand.rotation.y; support.add(face); this.group.add(support); stand.visible = false; } else stand.add(face);
     this.col.circle(p.x, p.z, 0.3);
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.8, 8), MATS.proxy || sharedMat('proxy', () => new THREE.MeshBasicMaterial({ visible: false }))); proxy.position.set(p.x, y + 0.9, p.z); this.group.add(proxy);
     const rec = { kind: 'plaque', id: p.id, def: p, pos: new THREE.Vector3(p.x, y, p.z) };
@@ -200,7 +202,7 @@ Object.assign(World.prototype, {
       const [x, z] = this.findFree(it.x, it.z, 0.5), y = this.h(x, z), g = new THREE.Group(); g.position.set(x, y, z);
       const P = id === 'nasse' ? [part(new THREE.ConeGeometry(0.32, 0.9, 10, 1, true), 0xb89a5a, { rz: Math.PI / 2, y: 0.3 }, 0.1), part(new THREE.TorusGeometry(0.3, 0.04, 6, 12), 0x8a6a3a, { x: 0.45, y: 0.3, ry: Math.PI / 2 })]
         : [part(new THREE.SphereGeometry(0.3, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xc89a4a, { rx: Math.PI, y: 0.3 }, 0.05), part(new THREE.TorusGeometry(0.29, 0.03, 6, 16), 0x6a3a1a, { y: 0.3, rx: Math.PI / 2 }, 0), part(new THREE.TorusGeometry(0.22, 0.02, 6, 16), 0xb8322a, { y: 0.18, rx: Math.PI / 2 }, 0)];
-      const m = vcMesh(P, M.vc()); g.add(m);
+      const m = objetModele('communs:' + (id === 'nasse' ? 'nasse' : 'calebasse'), 1, 14) || vcMesh(P, M.vc()); g.add(m);
       const spk = this.makeSparkles(14); spk.scale.setScalar(0.6); g.add(spk); this.group.add(g);
       const proxy = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 8), MATS.proxy || sharedMat('proxy', () => new THREE.MeshBasicMaterial({ visible: false }))); proxy.position.set(x, y + 0.6, z); this.group.add(proxy);
       const rec = { kind: 'item', id, def: it, pos: new THREE.Vector3(x, y, z), root: g, spk, active: false };
@@ -237,12 +239,12 @@ Object.assign(World.prototype, {
   npcProp(rec, kind) {
     const f = rec.face, x = rec.pos.x + Math.sin(f) * 0.62, z = rec.pos.z + Math.cos(f) * 0.62, y = this.h(x, z);
     if (kind === 'mortar') {
-      const mort = vcMesh([part(new THREE.CylinderGeometry(0.24, 0.16, 0.5, 10), 0x6a4426, { y: 0.25 }), part(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 10), 0x2a1a0e, { y: 0.5 }, 0)], M.vc());
+      const mort = objetModele('communs:mortier', 1, 14) || vcMesh([part(new THREE.CylinderGeometry(0.24, 0.16, 0.5, 10), 0x6a4426, { y: 0.25 }), part(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 10), 0x2a1a0e, { y: 0.5 }, 0)], M.vc());
       mort.position.set(x, y, z); this.group.add(mort);
-      const pestle = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.5, 6), M.woodLight()); pestle.position.set(x, y + 1.0, z); pestle.castShadow = true; this.group.add(pestle);
+      const pestle = objetModele('communs:pilon', 1, 14) || new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.5, 6), M.woodLight()); pestle.position.set(x, y + 1.0, z); pestle.castShadow = true; this.group.add(pestle);
       rec.pestle = pestle; rec.pestleY = y; this.col.circle(x, z, 0.28);
     } else {
-      const dj = vcMesh([part(new THREE.CylinderGeometry(0.22, 0.13, 0.42, 10), 0x6a4426, { y: 0.5 }), part(new THREE.CylinderGeometry(0.11, 0.18, 0.3, 10), 0x6a4426, { y: 0.15 }), part(new THREE.CylinderGeometry(0.23, 0.23, 0.03, 12), 0xe9d8b4, { y: 0.72 }, 0)], M.vc());
+      const dj = objetModele('communs:djembe', 1, 14) || vcMesh([part(new THREE.CylinderGeometry(0.22, 0.13, 0.42, 10), 0x6a4426, { y: 0.5 }), part(new THREE.CylinderGeometry(0.11, 0.18, 0.3, 10), 0x6a4426, { y: 0.15 }), part(new THREE.CylinderGeometry(0.23, 0.23, 0.03, 12), 0xe9d8b4, { y: 0.72 }, 0)], M.vc());
       dj.position.set(x, y, z); this.group.add(dj); this.col.circle(x, z, 0.28);
     }
   },
@@ -282,7 +284,11 @@ Object.assign(World.prototype, {
     for (const s of this.stations || []) s.mark.position.y = s.pos.y + 2.1 + Math.sin(t * 2.2) * 0.08;
     const inside = this.insideBuilding(pp);
     for (const b of this.buildings || []) b.roof.visible = b !== inside;
-    this.inside = inside;
+    // cases du village : toit effacé et foyer allumé pour celle où entre le joueur
+    const c = inside ? null : (this.cases || []).find(c => Math.abs(pp.x - c.it.x) < c.portee && Math.abs(pp.z - c.it.z) < c.portee && c.contient(pp.x, pp.z, this.caseOuverte === c ? 0.55 : 0.35)) || null;
+    if (c !== this.caseOuverte) { this.caseOuverte = c; (this.lotsCases || []).forEach(l => l.ouvrir(c)); if (c) { const f = c.monde(...(c.int.foyer || [0, 0])); this.foyerCase?.position.set(f.x, c.it.y + (c.int.foyer ? 0.95 : 1.7), f.z); } }
+    if (this.foyerCase) this.foyerCase.intensity += ((c?.int.foyer ? 5 + Math.sin(t * 11) * 0.6 + Math.sin(t * 17) * 0.4 : c ? 3 * (this.nuit || 0) : 0) - this.foyerCase.intensity) * Math.min(1, dt * 6);
+    this.inside = inside || c;
   },
   updateNPC(r, dt, t, pp) {
     const d = r.def, h = r.h, dx = pp.x - r.pos.x, dz = pp.z - r.pos.z, d2 = dx * dx + dz * dz;
@@ -339,6 +345,7 @@ Object.assign(World.prototype, {
   },
   /** Ambiance de nuit : feu plus vif, lucioles */
   setNight(k) {
+    this.nuit = k;
     this.nightK = k;
     if (this.motes) this.motes.material.opacity = 0.7 + k * 0.3;
   },

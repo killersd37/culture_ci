@@ -9,7 +9,7 @@ import { TUNICS } from './20-core.js';
 const COIFFES = { kufi: 'coiffe_kufi', crown: 'coiffe_couronne', headwrap: 'coiffe_foulard' }, CANNES = { wood: 'canne_bois', gold: 'canne_or', okyeame: 'canne_okyeame' };
 const PEAU_BASE = new THREE.Color(0x7a4a2e); // couleur de peau peinte dans le modèle
 // [fond, fil 1, fil 2, motif] — motif 0 : bandes à blocs, 1 : rayures. Aucun motif nommé.
-const TISSUS = { kita: [0xd9a02c, 0x2f6b34, 0x8a2a1c, 0], kita2: [0x9a3a22, 0xe0ac38, 0x1e1a16, 0], indigo: [0x24386e, 0xdfe3ea, 0x16234a, 1], raphia: [0xc9a562, 0x8a6430, 0xb58d4a, 1] };
+const TISSUS = { kita: [0xd9a02c, 0x2f6b34, 0x8a2a1c, 0], kita2: [0x9a3a22, 0xe0ac38, 0x1e1a16, 0], indigo: [0x24386e, 0xdfe3ea, 0x16234a, 1], raphia: [0xc9a562, 0x8a6430, 0xb58d4a, 1], korhogo: [0xeadfc4, 0x4a2e1a, 0xcbb890, 1] }; // korhogo : bandes de coton et brun de teinture, sans figure
 const DISTANCE = 22; // m : au-delà, version allégée
 const _r = new THREE.Quaternion(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _c = new THREE.Color();
 const PENTE_G = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -THREE.MathUtils.degToRad(38)), PENTE_G_INV = PENTE_G.clone().invert();
@@ -18,6 +18,7 @@ function tissu(cle = 'kita') {
   if (TISSUS[cle]) return TISSUS[cle];
   const [genre, a, b] = cle.split(':');
   if (genre === 'stripes') return [+a, +b, +b, 1];
+  if (genre === 'plain') { const t = new THREE.Color(+a); return [t.getHex(), _c.copy(t).multiplyScalar(0.78).getHex(), _c.copy(t).multiplyScalar(0.6).getHex(), 1]; }
   const c = new THREE.Color(TUNICS[a] || TUNICS.orange); // tunique unie, fines rayures ton sur ton
   return [c.getHex(), _c.copy(c).lerp(new THREE.Color(0xf0dcae), 0.75).getHex(), _c.copy(c).multiplyScalar(0.45).getHex(), 1];
 }
