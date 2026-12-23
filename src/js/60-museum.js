@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ALL_OBJECT_IDS, OBJECTS, WORLDS } from './10-config-data.js';
 import { XP } from '../data/b-quests.js';
 import { ARCHIVE_LECTERNS, MUSEUM_ROOMS, PISTES, VERIF, ficheOf } from '../data/c-fiches.js';
+import { chargerLot, geometrieModele, objetModele, teinter } from './15-modeles.js';
 import { $, FX, M, MATS, buildObjectModel, canvasTex, esc, hex, merge, part, sharedMat, vcMesh } from './20-core.js';
 import { Colliders, tick } from './30-world.js';
 import { signTex } from './35-living.js';
@@ -32,10 +33,10 @@ export class MuseumWorld {
   sideCenter(k, inset = 0) { const a = k * Math.PI / 4, r = this.R - inset; return { x: Math.sin(a) * r, z: Math.cos(a) * r, a }; }
   async build(progress = () => {}) {
     const R = this.R, H = 5.2;
-    progress(0.2, 'Ouverture des portes du musée…'); await tick();
+    progress(0.2, 'Ouverture des portes du musée…'); await chargerLot('musee'); await tick();
     // sol en damier de terre cuite + tapis central
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R / Math.cos(Math.PI / 8), 8, Math.PI / 8), new THREE.MeshStandardMaterial({ map: this.floorTex(), roughness: 0.85 }));
-    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.group.add(floor); this.terrain = floor;
+    floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.group.add(floor); this.terrain = floor; this.poser('sol', floor, 0, 0, 0, null, 200);
     const rug = new THREE.Mesh(new THREE.CircleGeometry(5.2, 40), M.cloth('kita')); rug.rotation.x = -Math.PI / 2; rug.position.y = 0.02; rug.receiveShadow = true; this.group.add(rug);
     // murs des 8 côtés (porte au sud, k = 0)
     const side = 2 * R * Math.tan(Math.PI / 8) + 0.6;
@@ -49,6 +50,7 @@ export class MuseumWorld {
       } else P.push(part(new THREE.BoxGeometry(side, H, 0.6), col, { y: H / 2 }, 0.03));
       P.push(part(new THREE.BoxGeometry(side, 0.5, 0.7), 0x2a1a0e, { y: 0.25 }, 0), part(new THREE.BoxGeometry(side, 0.22, 0.7), 0xD49A2A, { y: H - 0.11 }, 0));
       const wall = new THREE.Mesh(merge(P), M.vc()); wall.position.set(c.x, 0, c.z); wall.rotation.y = c.a; wall.receiveShadow = true; this.group.add(wall); this.camBlockers.push(wall);
+      if (this.poser(k ? 'mur_teinte' : 'entree_teinte', wall, c.x, c.z, c.a, col, 60)) this.poser(k ? 'mur_decor' : 'entree_decor', null, c.x, c.z, c.a, null, 60);
       // frise textile au-dessus des vitrines
       if (room) {
         const fr = new THREE.Mesh(new THREE.PlaneGeometry(side - 1.2, 0.9), M.cloth(room.pattern.startsWith('stripes') ? room.pattern : room.pattern));
@@ -66,6 +68,12 @@ export class MuseumWorld {
     progress(0.85, 'Allumage des lampes…'); this.buildMapLayer();
     this.buildParticles();
   }
+  /** Pose un modèle Blender du musée et cache l'ancien volume ; renvoie false si le modèle manque */
+  poser(nom, ancien, x, z, ry, couleur = null, distance = 14, fichier = 'musee') {
+    const m = objetModele(`${fichier}:${nom}`, 1, distance); if (!m) return null;
+    if (couleur !== null) teinter(m, couleur);
+    m.position.set(x, 0, z); m.rotation.y = ry; this.group.add(m); if (ancien) ancien.visible = false; return m;
+  }
   roomForSide(k) { const map = { 1: 'textiles', 2: 'masques', 3: 'instruments', 4: 'archives', 5: 'ceremonie', 6: 'sculptures' }; return MUSEUM_ROOMS.find(r => r.id === map[k]) || null; }
   sideOfRoom(id) { for (let k = 1; k < 8; k++) if (this.roomForSide(k)?.id === id) return k; return 4; }
   floorTex() {
@@ -77,11 +85,12 @@ export class MuseumWorld {
   buildTree() {
     const P = [part(new THREE.CylinderGeometry(0.35, 0.6, 3.2, 8), 0x5a3a22, { y: 1.6 }, 0.08), part(new THREE.CylinderGeometry(1.6, 1.8, 0.5, 12), 0x3a2414, { y: 0.25 }, 0.04)];
     for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28; P.push(part(new THREE.CylinderGeometry(0.1, 0.18, 2, 5), 0x5a3a22, { x: Math.cos(a) * 0.8, y: 3.6, z: Math.sin(a) * 0.8, rz: Math.cos(a) * 0.7, rx: -Math.sin(a) * 0.7 })); }
-    const trunk = new THREE.Mesh(merge(P), M.vc()); trunk.castShadow = true; this.group.add(trunk); this.col.circle(0, 0, 1.9);
+    const trunk = new THREE.Mesh(merge(P), M.vc()); trunk.castShadow = true; this.group.add(trunk); this.col.circle(0, 0, 1.9); this.poser('arbre', trunk, 0, 0, 0, null, 40);
     this.leaves = [];
     const lm = new THREE.MeshStandardMaterial({ color: 0x6a5a3a, roughness: 0.6 }), on = new THREE.MeshStandardMaterial({ color: 0xf0b938, emissive: 0xd48a10, emissiveIntensity: 0.8, metalness: 0.6, roughness: 0.3 });
+    const feuille = geometrieModele('musee:feuille'); if (feuille) lm.side = on.side = THREE.DoubleSide;
     ALL_OBJECT_IDS.forEach((id, i) => {
-      const a = i / 16 * Math.PI * 2, r = 1.4 + (i % 2) * 0.5, leaf = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), this.state.collected.has(id) ? on : lm);
+      const a = i / 16 * Math.PI * 2, r = 1.4 + (i % 2) * 0.5, leaf = new THREE.Mesh(feuille || new THREE.SphereGeometry(0.32, 8, 6), this.state.collected.has(id) ? on : lm);
       leaf.scale.set(1, 0.5, 1.4); leaf.position.set(Math.cos(a) * r, 4.4 + (i % 3) * 0.35, Math.sin(a) * r); leaf.rotation.y = -a; this.group.add(leaf); this.leaves.push(leaf);
     });
     this.treeLight = new THREE.PointLight(0xffc860, 4 + this.state.collected.size * 0.6, 10, 2); this.treeLight.position.set(0, 4.5, 0); this.group.add(this.treeLight);
@@ -100,10 +109,11 @@ export class MuseumWorld {
     const got = this.state.collected.has(id) || !!OBJECTS[id].museumOnly, g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = face; this.group.add(g);
     const ped = vcMesh([part(new THREE.BoxGeometry(1.1, 1.0, 1.1), 0x2a1a0e, { y: 0.5 }, 0.02), part(new THREE.BoxGeometry(1.2, 0.08, 1.2), room.accent, { y: 1.02 }, 0), part(new THREE.BoxGeometry(1.16, 0.1, 1.16), room.accent, { y: 0.05 }, 0)], M.vc());
     g.add(ped);
+    const base = objetModele('musee:vitrine', 1, 14); if (base) { ped.visible = false; g.add(base, teinter(objetModele('musee:vitrine_teinte', 1, 14), room.accent)); }
     const glass = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.25, 1.05), sharedMat('glass', () => new THREE.MeshStandardMaterial({ color: 0xcfe8f0, transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.1, depthWrite: false })));
     glass.position.y = 1.68; g.add(glass);
     let model = null;
-    if (got) { model = normalizeModel(buildObjectModel(id), 0.85); model.position.y = 1.12; g.add(model); }
+    if (got) { model = normalizeModel(buildObjectModel(id), 0.85); model.position.y = 1.12; if (base) model.position.y += 1.065 - new THREE.Box3().setFromObject(model).min.y; g.add(model); }
     else { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.lock(), transparent: true, opacity: 0.85 })); q.scale.setScalar(0.5); q.position.y = 1.6; g.add(q); }
     const lab = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 0.26), new THREE.MeshBasicMaterial({ map: signTex(got ? OBJECTS[id].name : '? ? ?', 512, 128, '#f3e6c4', '#3a1d06') }));
     lab.position.set(0, 0.75, 0.56); g.add(lab);
@@ -116,18 +126,19 @@ export class MuseumWorld {
     ARCHIVE_LECTERNS.forEach((L, i) => {
       const t = (i - 1.5) * 3.2, x = c.x + ax * t, z = c.z + az * t;
       const m = vcMesh([part(new THREE.CylinderGeometry(0.08, 0.14, 1.0, 6), 0x3a2414, { y: 0.5 }), part(new THREE.BoxGeometry(0.8, 0.06, 0.6), 0x5a3a22, { y: 1.08, rx: -0.45 }), part(new THREE.BoxGeometry(0.62, 0.04, 0.44), 0xf3e6c4, { y: 1.12, rx: -0.45 }, 0), part(new THREE.CylinderGeometry(0.35, 0.4, 0.06, 10), 0x3a2414, { y: 0.03 })], M.vc());
-      m.position.set(x, 0, z); m.rotation.y = c.a + Math.PI; this.group.add(m); this.col.circle(x, z, 0.4);
+      m.position.set(x, 0, z); m.rotation.y = c.a + Math.PI; this.group.add(m); this.col.circle(x, z, 0.4); this.poser('lutrin', m, x, z, m.rotation.y);
       const sm = new THREE.MeshBasicMaterial({ map: signTex(L.name, 512, 110) }), s = new THREE.Group(); for (const ry of [0, Math.PI]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.3), sm); pl.rotation.y = ry; pl.position.z = ry ? -0.005 : 0.005; s.add(pl); } s.position.set(x, 1.75, z); s.rotation.y = c.a + Math.PI; this.group.add(s); // lisible des deux côtés
       this.addInter({ kind: 'lectern', id: L.id, def: L, pos: new THREE.Vector3(x, 0, z) }, 0.9);
     });
   }
   buildBench() {
     const c = this.sideCenter(7, 2.6), P = [part(new THREE.BoxGeometry(3, 0.12, 0.7), 0x6a4426, { y: 0.48 }), part(new THREE.BoxGeometry(0.12, 0.48, 0.6), 0x3a2414, { x: -1.3, y: 0.24 }), part(new THREE.BoxGeometry(0.12, 0.48, 0.6), 0x3a2414, { x: 1.3, y: 0.24 })];
-    const b = vcMesh(P, M.vc()); b.position.set(c.x, 0, c.z); b.rotation.y = c.a; this.group.add(b); this.col.circle(c.x, c.z, 1.1);
+    const b = vcMesh(P, M.vc()); b.position.set(c.x, 0, c.z); b.rotation.y = c.a; this.group.add(b); this.col.circle(c.x, c.z, 1.1); this.poser('banc', b, c.x, c.z, c.a);
     const p = this.sideCenter(7, 4.4);
     const stand = vcMesh([part(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 6), 0x3a2414, { y: 0.55 }), part(new THREE.BoxGeometry(0.9, 0.62, 0.06), 0x2a1a0e, { y: 1.25, rx: -0.3 }, 0)], M.vc());
     stand.position.set(p.x, 0, p.z); stand.rotation.y = c.a + Math.PI; this.group.add(stand);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.54), new THREE.MeshBasicMaterial({ map: signTex('Fiction et patrimoine', 512, 340, '#f3e6c4', '#3a1d06') })); face.position.set(0, 1.26, 0.04); face.rotation.x = -0.3; stand.add(face);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.54), new THREE.MeshBasicMaterial({ map: signTex('Fiction et patrimoine', 512, 340, '#f3e6c4', '#3a1d06') })); face.position.set(0, 1.26, 0.04); face.rotation.x = -0.3;
+    const support = this.poser('panneau', stand, p.x, p.z, stand.rotation.y, null, 14, 'communs'); (support || stand).add(face);
     this.addInter({ kind: 'lectern', id: 'lect-fiction', def: { id: 'lect-fiction', name: 'Fiction et patrimoine', action: 'doc' }, pos: new THREE.Vector3(p.x, 0, p.z) }, 0.9);
   }
   buildExit() {
