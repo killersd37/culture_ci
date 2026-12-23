@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CONFIG, GRIOTS, IS_TOUCH, OBJECTS, WORLDS } from './10-config-data.js';
+import { chargerLot } from './15-modeles.js';
 import { VOICES } from '../data/a-story.js';
 import { XP } from '../data/b-quests.js';
 import { $, AudioEngine, FX, GameState, _v1, buildObjectModel, buildTrophy, clamp, damp, distToPolyline, esc, makeGriot, makePlayer } from './20-core.js';
@@ -47,6 +48,7 @@ export class Game {
     this.bindEvents();
     this.loop();
     this.state.load();
+    await chargerLot('commun');
     await this.loadWorld(this.state.world, 'home');
     this.ui.showScreen('scr-home'); this.ui.updateHome();
   }
@@ -109,7 +111,7 @@ export class Game {
   }
   makePortrait() {
     const t = this.state.settings.tunic;
-    const url = this.preview.snapshot(() => { const h = makePlayer(t); h.update(0.016, {}); return h.root; }, 'portrait', 160);
+    const url = this.preview.snapshot(() => { const h = makePlayer(t); h.update(0.016, {}); if (h.cadrage) h.root.position.set(...h.cadrage); return h.root; }, 'portrait', 160);
     if (url) { $('#hud-portrait').style.backgroundImage = `url(${url})`; this.portraitURL = url; }
   }
   // ---------- Mission du monde (révélation de l'objet de mission) ----------

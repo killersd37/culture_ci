@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG, GRIOTS, OBJECTS, WORLDS, defaultQuality } from './10-config-data.js';
 import { LEVELS } from '../data/b-quests.js';
+import { modele, objetModele } from './15-modeles.js';
+import { HerosModele } from './21-heros.js';
 
 /* =====================================================================
    16. SAUVEGARDE — état centralisé du jeu, 3 emplacements, données
@@ -533,8 +535,8 @@ export const FX = {
    7. ANIMATIONS — idle, marche, course, rotation, interaction,
       découverte, saut, parole (mélange de poses)
    ===================================================================== */
-const JOINTS = ['hipsY', 'torsoX', 'torsoY', 'torsoZ', 'headX', 'headY', 'shLX', 'shLZ', 'elLX', 'shRX', 'shRZ', 'elRX', 'hipLX', 'knLX', 'hipRX', 'knRX'];
-class Humanoid {
+export const JOINTS = ['hipsY', 'torsoX', 'torsoY', 'torsoZ', 'headX', 'headY', 'shLX', 'shLZ', 'elLX', 'shRX', 'shRZ', 'elRX', 'hipLX', 'knLX', 'hipRX', 'knRX'];
+export class Humanoid {
   /** opts.outfit : clé de texture du vêtement — modifiable via setOutfit() (système d'apparence) */
   constructor(opts = {}) {
     const o = this.o = Object.assign({ skin: 0x5a3320, outfit: 'tunic:orange', pants: 0x3a2a1c, hair: 0x15100b, height: 1, long: false, old: false, beard: false, female: false,
@@ -722,6 +724,7 @@ class Humanoid {
   dispose() { this.mats.skin.dispose(); this.mats.cloth.dispose(); }
 }
 export function makePlayer(tunic = 'orange') {
+  if (modele('heros')) return new HerosModele(tunic);
   // Signature visuelle du jeune initié : tissu à motifs, bandoulière et accessoires visibles.
   return new Humanoid({ outfit: 'initie:' + tunic, skin: 0x5c3520, scarf: 0xD49A2A, bag: true, necklace: true, height: 1.02, pants: 0x3a2618 });
 }
@@ -992,7 +995,9 @@ const OBJECT_MODELS = {
     return vcMesh(p);
   },
 };
+const ECHELLE_OBJET = { bia: 1.62 }; // modèles à taille réelle, agrandis à l'échelle des socles du jeu
 export function buildObjectModel(id) {
+  const glb = ECHELLE_OBJET[id] && objetModele(id, ECHELLE_OBJET[id]); if (glb) return glb;
   const def = OBJECTS[id]; const g = OBJECT_MODELS[def.model] ? OBJECT_MODELS[def.model]() : null;
   if (g) return g;
   // Ressource de remplacement : jamais d'objet essentiel invisible
