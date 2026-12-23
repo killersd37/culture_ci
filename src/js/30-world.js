@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CONFIG } from './10-config-data.js';
+import { CopiesModele, chargerLot } from './15-modeles.js';
 import { FX, M, MATS, _v1, _v2, angleLerp, buildObjectModel, clamp, damp, distToPolyline, fbm, hash2, hex, lerp, makeGriot, makePlayer, makeVillager, merge, mk, mulberry32, part, segment, sharedMat, smooth, vcMesh, vnoise, wavyPlane } from './20-core.js';
 
 /* =====================================================================
@@ -272,6 +273,7 @@ export class World {
   async build(progress = () => {}) {
     this.blockKinds = new Set();
     const d = this.def;
+    await chargerLot(d.id);
     // zones réservées : apparition, Griots, objets
     this.keep.push({ x: d.spawn[0], z: d.spawn[1], r: 3 });
     d.griots.forEach(g => this.keep.push({ x: g.pos[0], z: g.pos[1], r: 2.6 }));
@@ -371,6 +373,14 @@ export class World {
       });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere(); im.castShadow = !NOSHADOW.has(kind); im.receiveShadow = true; im.name = 'inst:' + kind;
+      const glb = MODELES_MONDE[this.def.id]?.[kind];
+      if (glb && CopiesModele.possible(glb.nom)) {
+        const mats = list.map((_, i) => new THREE.Matrix4().fromArray(im.instanceMatrix.array, i * 16)), cols = list.map((_, i) => new THREE.Color().fromArray(im.instanceColor.array, i * 3));
+        const copies = new CopiesModele(glb.nom, mats, cols, glb.distance, glb.vent ? windMat('tree', true) : null);
+        copies.maillages.forEach(m => this.group.add(m)); copies.trier(1, this.engine.camera.position);
+        this.updaters.push(dt => copies.trier(dt, this.engine.camera.position));
+        im.visible = false; // l'ancien volume, invisible, sert encore d'obstacle à la caméra
+      }
       this.group.add(im);
       if (this.blockKinds.has(kind)) this.camBlockers.push(im);
     }
@@ -867,10 +877,12 @@ export class Bursts {
 
 /* ---------- Vent : déformation des sommets dans le shader ---------- */
 export const WIND = { time: { value: 0 } };
+// Modèles Blender qui remplacent un décor généré, monde par monde (distance : passage à la version allégée)
+const MODELES_MONDE = { akan: { houseRect: { nom: 'case', distance: 26 }, mango: { nom: 'manguier', distance: 24, vent: true } } };
 const WIND_KINDS = new Set(['baobab', 'palm', 'mango', 'tropical', 'kapok', 'acacia', 'karite', 'banana', 'bush', 'fern', 'grass', 'reed']);
-function windMat(type) {
-  return sharedMat('wind-' + type, () => {
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
+function windMat(type, modele = false) {
+  return sharedMat('wind-' + type + (modele ? '-glb' : ''), () => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: !modele, side: modele ? THREE.DoubleSide : THREE.FrontSide, roughness: 0.9 });
     const a1 = (type === 'grass' ? 0.14 : 0.004).toFixed(4), a2 = (type === 'grass' ? 0 : 0.0042).toFixed(4);
     m.onBeforeCompile = sh => {
       sh.uniforms.uTime = WIND.time;
