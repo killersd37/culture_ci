@@ -13,6 +13,12 @@ export default async function (t) {
   await ev("document.querySelector('[data-act=hub-adventure]').click()"); await waitMode('play'); await settle(); await sleep(1500);
   await shot('c-play');
   console.log('marker', await ev("document.querySelector('#obj-marker').className"), '| mission', await ev("document.querySelector('#mission').innerText.replace(/\\n+/g,' / ')"));
+  // Les boutons ne recouvrent pas la mini-carte, et le marqueur d'objectif laisse passer les clics
+  console.log(await ev(`(() => { const a = document.querySelector('.minimap').getBoundingClientRect(), b = document.querySelector('.hud-col').getBoundingClientRect();
+    return b.top >= a.bottom || b.right <= a.left ? 'mini-carte dégagée' : 'ERR: boutons sur la mini-carte ' + a.bottom + ' > ' + b.top; })()`));
+  console.log(await ev(`(() => { const m = document.querySelector('#obj-marker'); if (m.classList.contains('hidden')) return 'ERR: marqueur absent';
+    const r = m.querySelector('i').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return e && !m.contains(e) ? 'marqueur traversé par les clics' : 'ERR: le marqueur bloque les clics'; })()`));
   await ev("__game.mg.open('korhogo')"); await ev("__game.action('mg-start')"); await sleep(600); await shot('c-kor');
   console.log('board right', await ev("document.querySelector('#kpz-board').getBoundingClientRect().right"), 'vw', await ev("innerWidth"));
   await ev("__game.mg.close()"); await settle();

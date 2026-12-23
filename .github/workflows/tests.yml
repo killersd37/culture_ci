@@ -1,0 +1,37 @@
+# Compile le jeu et lance les scénarios de bout en bout à chaque push et pull request.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Journaux et captures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e
+          path: |
+            tests/e2e/out/
+            tests/e2e/shots/
+          retention-days: 7
