@@ -1,3 +1,4 @@
+import { objetModele } from './15-modeles.js';
 import * as THREE from 'three';
 import { BUILDINGS, ITEMS, NPCS, STATIONS, ZONES } from '../data/a-story.js';
 import { FX, M, MATS, angleLerp, buildObjectModel, canvasTex, clamp, lerp, makeGriot, makeNPC, merge, part, sharedMat, smooth, vcMesh } from './20-core.js';
@@ -249,9 +250,9 @@ Object.assign(World.prototype, {
     const n = this.state.settings.quality === 'low' ? Math.ceil(kinds.length / 2) : kinds.length, c = this.fireSpot || [0, 0];
     for (let i = 0; i < n; i++) {
       const k = kinds[i], a = this.rnd() * 6.28, r = 4 + this.rnd() * 6, [x, z] = this.findFree(c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, 0.3);
-      const m = k === 'poule' ? vcMesh([part(new THREE.SphereGeometry(0.16, 8, 6), i % 2 ? 0xf2efe6 : 0x8a4a22, { y: 0.24, sz: 1.3 }), part(new THREE.SphereGeometry(0.08, 8, 6), i % 2 ? 0xf2efe6 : 0x8a4a22, { y: 0.4, z: 0.15 }), part(new THREE.ConeGeometry(0.025, 0.07, 4), 0xe8a020, { y: 0.4, z: 0.25, rx: Math.PI / 2 }), part(new THREE.BoxGeometry(0.03, 0.06, 0.06), 0xc0281a, { y: 0.49, z: 0.15 }), part(new THREE.ConeGeometry(0.08, 0.18, 5), 0x3a2a1a, { y: 0.32, z: -0.2, rx: -0.9 }), part(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), 0xe8a020, { x: 0.05, y: 0.08 }), part(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), 0xe8a020, { x: -0.05, y: 0.08 })], M.vc())
+      const m = objetModele('decor:' + (k === 'poule' ? (i % 2 ? 'poule' : 'poule_rousse') : (i % 2 ? 'chevre_brune' : 'chevre')), 1) || (k === 'poule' ? vcMesh([part(new THREE.SphereGeometry(0.16, 8, 6), i % 2 ? 0xf2efe6 : 0x8a4a22, { y: 0.24, sz: 1.3 }), part(new THREE.SphereGeometry(0.08, 8, 6), i % 2 ? 0xf2efe6 : 0x8a4a22, { y: 0.4, z: 0.15 }), part(new THREE.ConeGeometry(0.025, 0.07, 4), 0xe8a020, { y: 0.4, z: 0.25, rx: Math.PI / 2 }), part(new THREE.BoxGeometry(0.03, 0.06, 0.06), 0xc0281a, { y: 0.49, z: 0.15 }), part(new THREE.ConeGeometry(0.08, 0.18, 5), 0x3a2a1a, { y: 0.32, z: -0.2, rx: -0.9 }), part(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), 0xe8a020, { x: 0.05, y: 0.08 }), part(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 4), 0xe8a020, { x: -0.05, y: 0.08 })], M.vc())
         : vcMesh([part(new THREE.BoxGeometry(0.34, 0.32, 0.72), i % 2 ? 0x5a4632 : 0xd8d0c0, { y: 0.55 }, 0.05), part(new THREE.BoxGeometry(0.2, 0.22, 0.3), i % 2 ? 0x5a4632 : 0xd8d0c0, { y: 0.78, z: 0.45, rx: 0.4 }, 0.05), part(new THREE.ConeGeometry(0.03, 0.18, 4), 0x3a2a1a, { x: 0.06, y: 0.98, z: 0.38, rx: -0.6 }), part(new THREE.ConeGeometry(0.03, 0.18, 4), 0x3a2a1a, { x: -0.06, y: 0.98, z: 0.38, rx: -0.6 }),
-          ...[[-0.12, 0.25], [0.12, 0.25], [-0.12, -0.25], [0.12, -0.25]].map(([lx, lz]) => part(new THREE.BoxGeometry(0.06, 0.42, 0.06), 0x3a2a1a, { x: lx, y: 0.21, z: lz }))], M.vc());
+          ...[[-0.12, 0.25], [0.12, 0.25], [-0.12, -0.25], [0.12, -0.25]].map(([lx, lz]) => part(new THREE.BoxGeometry(0.06, 0.42, 0.06), 0x3a2a1a, { x: lx, y: 0.21, z: lz }))], M.vc()));
       m.position.set(x, this.heightAt(x, z), z); m.rotation.y = this.rnd() * 6.28; this.group.add(m);
       this.animals.push({ m, k, home: new THREE.Vector3(x, 0, z), target: null, wait: this.rnd() * 3, speed: k === 'poule' ? 0.7 : 0.55, ph: this.rnd() * 6 });
     }
