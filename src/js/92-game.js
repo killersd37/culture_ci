@@ -48,7 +48,7 @@ export class Game {
     this.bindEvents();
     this.loop();
     this.state.load();
-    await chargerLot('commun');
+    await chargerLot('commun', mo => this.ui.loading(0.1, `Chargement des modèles… ${mo} Mo reçus`));
     await this.loadWorld(this.state.world, 'home');
     this.ui.showScreen('scr-home'); this.ui.updateHome();
   }
@@ -141,12 +141,24 @@ export class Game {
       const d = Math.hypot(r.pos.x - this.player.pos.x, r.pos.z - this.player.pos.z) - (r.kind === 'vitrine' || r.kind === 'exit' ? 0.6 : 0);
       if (d < bd) { bd = d; best = r; }
     }
-    return best;
+    return best || this.portePres();
+  }
+  /** Case dont la porte est à portée, vue de dehors */
+  portePres() {
+    const w = this.world, p = this.player.pos; if (w.caseOuverte) return null;
+    for (const c of w.cases || []) { const q = c.monde(c.plan.px || 0, c.seuil + 0.4); if (Math.hypot(q.x - p.x, q.z - p.z) < 1.9) return c.invite ||= { kind: 'case', c, pos: q }; }
+    return null;
+  }
+  /** Marche jusqu'à la porte puis entre */
+  entrerCase(c) {
+    const pts = c.chemin(this.player.pos.x, this.player.pos.z), suite = () => { const q = pts.shift(); if (q) this.player.moveTo(q.x, q.z, suite, pts.length ? 0.3 : 0.2); };
+    suite();
   }
   interact(rec = this.near) {
     if (!rec || this.mode !== 'play' || this.ui.overlays.length || this.busy) return;
     const S = this.state, L = S.settings.lang === 'en';
     switch (rec.kind) {
+      case 'case': return this.entrerCase(rec.c);
       case 'griot': return this.openDialog(rec);
       case 'npc': return this.openNpcDialog(rec);
       case 'station': this.faceTo(rec.pos); return this.mg.open(rec.def.game);
@@ -412,6 +424,9 @@ export class Game {
       this.showTapMarker(rec.pos.x, rec.pos.z); return;
     }
     const g = this.raycaster.intersectObject(this.world.terrain, false)[0];
+    // clic sur une case : le personnage en fait le tour et entre
+    const murs = this.world.cases?.length ? this.world.lotsCases.map(l => l.obstacle) : [], h = this.raycaster.intersectObjects(murs, false)[0], visee = h && h.object.userData.cases[h.instanceId];
+    if (visee && visee !== this.world.caseOuverte && !(this.world.caseOuverte && g && this.world.caseOuverte.contient(g.point.x, g.point.z)) && (!g || h.distance < g.distance)) { const q = visee.monde(visee.plan.px || 0, visee.seuil + 0.6); this.entrerCase(visee); this.showTapMarker(q.x, q.z); return; }
     if (g && Math.hypot(g.point.x, g.point.z) < this.world.limit && this.world.walkable(g.point.x, g.point.z)) { this.player.moveTo(g.point.x, g.point.z); this.showTapMarker(g.point.x, g.point.z); }
   }
   showTapMarker(x, z) { this.tapMarker.position.set(x, this.world.heightAt(x, z) + 0.08, z); this.tapMarker.visible = true; this.tapT = 0; }

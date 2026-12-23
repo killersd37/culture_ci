@@ -26,6 +26,13 @@ export class Case {
     if (p.forme === 'rond' ? Math.hypot(l.x, l.z) < p.ro : Math.abs(l.x) < p.w && Math.abs(l.z) < p.d) return true;
     return Math.abs(l.x - px) < 0.55 && l.z > 0 && l.z < this.seuil + avance;
   }
+  /** Points à suivre à pied pour entrer : tour de la case si besoin, pas de la porte, puis la pièce */
+  chemin(x, z) {
+    const l = this.local(x, z), px = this.plan.px || 0, R = this.portee / this.it.s + 0.15, pts = [], a = Math.atan2(l.x, l.z), s = Math.sign(a);
+    for (let k = Math.abs(a) - 0.7; k > 0.35; k -= 0.7) pts.push([Math.sin(s * k) * R, Math.cos(k) * R]);
+    if (l.z < this.seuil || Math.abs(l.x - px) > 1.15) pts.push(...(this.plan.fixes && this.plan.forme !== 'rond' && l.z < this.seuil + 1.2 ? [[(s || 1) * 2.7, this.seuil + 1.4], [px, this.seuil + 1.4]] : [[px, this.seuil + 0.7]])); // déjà devant : tout droit, la porte guide
+    return [...pts, [px, this.seuil - 0.8]].map(q => this.monde(...q));
+  }
   /** Hauteur du sol damé, du socle ou de la marche ; null hors de la case */
   sol(x, z) {
     const p = this.plan, l = this.local(x, z), px = p.px || 0;
@@ -44,6 +51,8 @@ export class Case {
       const m = [l.x - a, c - l.x, l.z - b, e - l.z], k = m.indexOf(Math.min(...m)); if (k === 0) l.x = a - r; else if (k === 1) l.x = c + r; else if (k === 2) l.z = b - r; else l.z = e + r;
     };
     const obstacle = o => (o.length === 3 ? rond(...o) : boite(...o));
+    // Entonnoir : qui bute sur la façade près de la porte, ou sur un montant, glisse vers l'ouverture
+    const px = p.px || 0, guider = () => { const e = px - l.x, pousse = Math.hypot(l.x - x0, l.z - z0); if (l.z > 0 && pousse > 1e-4 && Math.abs(e) < 1.15 && Math.abs(l.z - this.seuil) < 0.75) l.x += Math.sign(e) * Math.min(Math.abs(e), pousse * 1.2); };
     for (let t = 0; t < 2; t++) {
       this.int.obs.forEach(obstacle); (p.fixes || []).forEach(obstacle);
       if (p.forme !== 'rond') { p.murs.forEach(m => boite(...m)); continue; }
@@ -51,6 +60,7 @@ export class Case {
       const d = Math.hypot(l.x, l.z) || 1e-4;
       if (Math.abs(Math.atan2(l.x, l.z)) >= p.a && d > p.ri - r && d < p.ro + r) { const k = (d < mi ? p.ri - r : p.ro + r) / d; l.x *= k; l.z *= k; }
     }
+    guider();
     if (l.x !== x0 || l.z !== z0) { const w = this.monde(l.x, l.z); pos.x = w.x; pos.z = w.z; }
   }
 }

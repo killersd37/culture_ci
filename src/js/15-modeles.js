@@ -15,22 +15,28 @@ const LOTS = {
   mande: { mande: 'models/mande/batiments.glb', cases_mande: 'models/mande/cases.glb' }, krou: { krou: 'models/krou/batiments.glb', cases_krou: 'models/krou/cases.glb' },
   musee: { musee: 'models/musee/musee.glb' },
 };
-const DELAI_MAX = 12000; // ms : au-delà, on démarre avec les anciens visuels
+const SILENCE_MAX = 20000, DELAI_MAX = 240000; // ms : sans aucune donnée reçue, ou au total, avant de garder les anciens visuels
 const prets = {}, enCours = {};
+let dernierOctet = 0, recus = 0; // communs à tous les fichiers : le navigateur peut les recevoir l'un après l'autre
 
 function lire(nom, url) {
-  const chargement = new GLTFLoader().loadAsync(url).then(gltf => {
+  let vu = 0, veille; const debut = dernierOctet = performance.now();
+  const chargement = new GLTFLoader().loadAsync(url, e => { dernierOctet = performance.now(); recus += e.loaded - vu; vu = e.loaded; }).then(gltf => {
     // Matériaux et géométries sont partagés par toutes les copies : jamais libérés avec un monde
     gltf.scene.traverse(o => { if (o.isMesh) { o.material.userData.keep = true; o.material.shadowSide = THREE.DoubleSide; o.castShadow = o.receiveShadow = true; } });
     prets[nom] = gltf;
   });
-  const delai = new Promise((_, non) => setTimeout(() => non(new Error('délai dépassé')), DELAI_MAX));
-  return Promise.race([chargement, delai]).catch(e => console.info(`Modèle « ${nom} » indisponible, ancien visuel conservé (${e.message || e})`));
+  const delai = new Promise((_, non) => { veille = setInterval(() => { const t = performance.now(); if (t - dernierOctet > SILENCE_MAX || t - debut > DELAI_MAX) non(new Error('délai dépassé')); }, 1000); });
+  return Promise.race([chargement, delai]).catch(e => console.info(`Modèle « ${nom} » indisponible, ancien visuel conservé (${e.message || e})`)).finally(() => clearInterval(veille));
 }
-/** Charge un lot (une seule fois) ; ne rejette jamais. */
-export function chargerLot(lot) {
+/** Charge un lot (une seule fois ; un fichier manqué est redemandé au chargement suivant) ; ne rejette jamais. */
+export function chargerLot(lot, suivi) {
   if (!LOTS[lot] || location.protocol === 'file:') return Promise.resolve(); // double-clic : le navigateur interdit la lecture de fichiers voisins
-  return enCours[lot] ||= Promise.all(Object.entries(LOTS[lot]).map(([nom, url]) => lire(nom, url)));
+  const manquants = Object.entries(LOTS[lot]).filter(([nom]) => !prets[nom]);
+  enCours[lot] ||= Promise.all(manquants.map(([nom, url]) => lire(nom, url))).finally(() => { enCours[lot] = null; });
+  if (!suivi || !manquants.length) return enCours[lot];
+  const affichage = setInterval(() => suivi((recus / 1e6).toFixed(1).replace('.', ',')), 400); // Mo reçus, pour l'écran de chargement
+  return enCours[lot].finally(() => clearInterval(affichage));
 }
 export const modele = nom => prets[nom] || null;
 

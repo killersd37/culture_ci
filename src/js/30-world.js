@@ -279,7 +279,8 @@ export class World {
   async build(progress = () => {}) {
     this.blockKinds = new Set();
     const d = this.def;
-    await Promise.all([chargerLot('decor'), chargerLot(d.id)]);
+    const suivi = mo => progress(0.1, `Chargement des modèles… ${mo} Mo reçus`);
+    await Promise.all([chargerLot('decor', suivi), chargerLot(d.id, suivi)]);
     // zones réservées : apparition, Griots, objets
     this.keep.push({ x: d.spawn[0], z: d.spawn[1], r: 3 });
     d.griots.forEach(g => this.keep.push({ x: g.pos[0], z: g.pos[1], r: 2.6 }));

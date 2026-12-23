@@ -33,7 +33,7 @@ export class MuseumWorld {
   sideCenter(k, inset = 0) { const a = k * Math.PI / 4, r = this.R - inset; return { x: Math.sin(a) * r, z: Math.cos(a) * r, a }; }
   async build(progress = () => {}) {
     const R = this.R, H = 5.2;
-    progress(0.2, 'Ouverture des portes du musée…'); await chargerLot('musee'); await tick();
+    progress(0.2, 'Ouverture des portes du musée…'); await chargerLot('musee', mo => progress(0.2, `Ouverture des portes du musée… ${mo} Mo reçus`)); await tick();
     // sol en damier de terre cuite + tapis central
     const floor = new THREE.Mesh(new THREE.CircleGeometry(R / Math.cos(Math.PI / 8), 8, Math.PI / 8), new THREE.MeshStandardMaterial({ map: this.floorTex(), roughness: 0.85 }));
     floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; this.group.add(floor); this.terrain = floor; this.poser('sol', floor, 0, 0, 0, null, 200);

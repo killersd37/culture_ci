@@ -191,6 +191,7 @@ export class UI {
       case 'vitrine': if (rec.got) text = `${this.t('view')} — ${rec.def.name}`; else { info = true; text = 'VITRINE VIDE — objet à découvrir'; } break;
       case 'lectern': text = `${this.t('consult')} — ${rec.def.name}`; break;
       case 'exit': text = this.t('exitMuseum'); break;
+      case 'case': text = this.S.settings.lang === 'en' ? 'ENTER THE HOUSE' : 'ENTRER DANS LA CASE'; break;
       default:
         if (rec.status === 'unlocked') text = this.t('examine');
         else { info = true; text = rec.def.mission ? this.t('sealedMission') : this.t('sealed', { g: GRIOTS[rec.def.griot].name }); }
