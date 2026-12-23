@@ -94,25 +94,28 @@ Object.assign(World.prototype, {
     };
     side('-z', x0, z0, x1, z0); side('+z', x0, z1, x1, z1); side('-x', x0, z0, x0, z1); side('+x', x1, z0, x1, z1);
     const walls = new THREE.Mesh(merge(parts), M.vc()); walls.position.set(x, y, z); this.addMesh(walls);
+    // modèle Blender (murs, sol, mobilier ; toit à part) : l'ancien visuel est caché, collisions et zones inchangées
+    const neuf = this.def.id === 'akan' && objetModele(`batiments:${b.id}`, 1, 30), neufToit = neuf && objetModele(`batiments:${b.id}_toit`, 1, 30);
+    if (neuf) { neuf.position.set(x, y, z); this.group.add(neuf); walls.visible = false; }
     // sol
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(w - T, d - T), b.floor && b.floor !== 'plain' ? M.cloth(b.floor) : new THREE.MeshStandardMaterial({ color: 0x9a6a3e, roughness: 1 }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(x, y + 0.035, z); floor.receiveShadow = true; this.group.add(floor);
+    floor.rotation.x = -Math.PI / 2; floor.position.set(x, y + 0.035, z); floor.receiveShadow = true; floor.visible = !neuf; this.group.add(floor);
     // toit (masqué quand le joueur entre)
     const along = w >= d, rp = [part(new THREE.BoxGeometry(w + 0.9, 0.18, d + 0.9), b.roof, { y: H + 0.05 }, 0.06), along ? gable(w + 0.9, d + 0.9, 1.7, b.roof, { y: H + 0.12 }) : gable(d + 0.9, w + 0.9, 1.7, b.roof, { y: H + 0.12, ry: Math.PI / 2 })];
-    const roof = new THREE.Mesh(merge(rp), M.vc()); roof.position.set(x, y, z); roof.castShadow = true; this.group.add(roof);
+    const roof = neufToit || new THREE.Mesh(merge(rp), M.vc()); roof.position.set(x, y, z); roof.castShadow = true; this.group.add(roof);
     // enseigne au-dessus de la porte
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.6), new THREE.MeshBasicMaterial({ map: signTex(b.name), transparent: false }));
     const off = { '+x': [w / 2 + 0.17, 0, Math.PI / 2], '-x': [-w / 2 - 0.17, 0, -Math.PI / 2], '+z': [0, d / 2 + 0.17, 0], '-z': [0, -d / 2 - 0.17, Math.PI] }[b.door];
-    sign.position.set(x + off[0], y + H + 0.45, z + off[1]); sign.rotation.y = off[2]; this.group.add(sign);
+    sign.position.set(x + off[0] * (neuf ? 1.02 : 1), y + H + (neuf ? 0.08 : 0.45), z + off[1] * (neuf ? 1.02 : 1)); sign.rotation.y = off[2]; this.group.add(sign);
     this.keep.push({ x, z, r: Math.hypot(w, d) / 2 + 1.4 });
     const rec = { def: b, minx: x0 + T / 2, maxx: x1 - T / 2, minz: z0 + T / 2, maxz: z1 - T / 2, roof, y };
     this.buildings.push(rec);
     // mobilier
-    for (const pr of b.props || []) this.buildProp(pr, y);
+    for (const pr of b.props || []) this.buildProp(pr, y, !!neuf);
     if (b.station) this.addStation({ ...b.station, inside: b.id });
     if (b.plaque) this.addPlaque(b.plaque, b);
   },
-  buildProp(pr, y) {
+  buildProp(pr, y, cache) {
     const P = [];
     if (pr.t === 'table') {
       P.push(part(new THREE.BoxGeometry(pr.w, 0.08, pr.d), 0x6a4426, { y: 0.78 }, 0.04));
@@ -139,7 +142,7 @@ Object.assign(World.prototype, {
       return;
     }
     if (!P.length) return;
-    const m = new THREE.Mesh(merge(P), M.vc()); m.position.set(pr.x, y, pr.z); m.rotation.y = pr.ry || 0; this.addMesh(m);
+    const m = new THREE.Mesh(merge(P), M.vc()); m.position.set(pr.x, y, pr.z); m.rotation.y = pr.ry || 0; this.addMesh(m); m.visible = !cache;
   },
   // ---------- Postes de mini-jeux et panneaux ----------
   buildStations() { for (const s of STATIONS[this.def.id] || []) this.addStation(s); },

@@ -594,13 +594,14 @@ function buildLoom(B, x, z, ry, warpColor = 0xe8b030) {
   p.push(part(new THREE.BoxGeometry(0.4, 0.3, 0.4), 0x7a7066, { y: 0.15, z: 7.4 }, 0.1), part(new THREE.BoxGeometry(0.5, 0.35, 0.4), 0x6a4426, { y: 0.18, z: -1.1 }, 0.1));
   const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, y, z); m.rotation.y = ry; B.addMesh(m);
   const cloth = texturedPlane(0.34, 0.9, 'kita', { amp: 0.005, y: 0.95 }); cloth.rotation.set(-Math.PI / 2, 0, 0); cloth.position.set(0, 0.96, 0.9); m.add(cloth);
+  if (B.def.id === 'akan') remplacer(B, m, warpColor === 0xc0392b ? 'batiments:metier_rouge' : 'batiments:metier_or', x, y, z, ry, 24);
   B.col.circle(x, z, 0.9); B.keep.push({ x, z, r: 1.6 }); B.mapItems.push({ t: 'small', x, z, r: 0.9 });
 }
 function buildShed(B, x, z, w, d, ry = 0, roof = 0x9e8a4e) {
   const p = [], y = B.h(x, z);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) p.push(part(new THREE.CylinderGeometry(0.08, 0.1, 2.4, 5), 0x5a3a1c, { x: sx * w / 2, y: 1.2, z: sz * d / 2 }));
   p.push(part(new THREE.BoxGeometry(w + 1.2, 0.3, d + 1.2), roof, { y: 2.5 }, 0.15), part(new THREE.BoxGeometry(w + 0.6, 0.3, d + 0.6), roof, { y: 2.75 }, 0.15));
-  const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, y, z); m.rotation.y = ry; B.addMesh(m, { block: true });
+  const m = new THREE.Mesh(merge(p), M.vc()); m.position.set(x, y, z); m.rotation.y = ry; B.addMesh(m, { block: true }); if (B.def.id === 'akan') remplacer(B, m, 'batiments:abri_fil', x, y, z, ry, 30);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const c = Math.cos(ry), s = Math.sin(ry), lx = sx * w / 2, lz = sz * d / 2; B.col.circle(x + lx * c + lz * s, z - lx * s + lz * c, 0.2); }
   B.keep.push({ x, z, r: Math.max(w, d) / 2 + 0.5 }); B.mapItems.push({ t: 'small', x, z, r: Math.max(w, d) / 2 });
   return m;
