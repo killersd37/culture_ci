@@ -5,6 +5,7 @@ import { ACHIEVEMENTS, LEVELS, QUESTS, XP } from '../data/b-quests.js';
 import { FICHES, MUSEUM_ROOMS, PISTES, UNESCO_BALAFON, UNESCO_ZAOULI, VERIF, ficheOf } from '../data/c-fiches.js';
 import { MG_INFO } from '../data/d-minigames.js';
 import { $, GameState, buildObjectModel, esc, hex, makeGriot, makeNPC, sharedMat } from './20-core.js';
+import { exportSave, readSaveFile } from './25-sauvegarde.js';
 import { badgeTex, periodName } from './35-living.js';
 import { CAT_NAMES, NPC_BY_ID, QUEST_BY_ID } from './40-systems.js';
 import { normalizeModel } from './50-minigames.js';
@@ -66,12 +67,13 @@ Object.assign(UI.prototype, {
     const last = this.S.meta().last;
     $('#slots').innerHTML = [1, 2, 3].map(n => {
       const d = GameState.readSlot(n);
-      if (!d) return `<div class="slotcard empty"><h3>Emplacement ${n}</h3><div class="info">Emplacement libre.</div><button class="btn green" data-act="slot-new" data-n="${n}">Nouvelle partie</button></div>`;
+      if (!d) return `<div class="slotcard empty"><h3>Emplacement ${n}</h3><div class="info">Emplacement libre.</div><button class="btn green" data-act="slot-new" data-n="${n}">Nouvelle partie</button><button class="btn dark" data-act="slot-import" data-n="${n}">📂 Importer</button></div>`;
       const ch = CHAPTERS[Math.min(4, (d.chapter || 1) - 1)], lv = LEVELS[Math.min(LEVELS.length, d.level || 1) - 1];
       return `<div class="slotcard"><h3>Emplacement ${n}${last === n ? ' <span class="chip">Dernière partie</span>' : ''}</h3>
         <div class="info">Chapitre ${ch.num} : ${esc(ch.title)}<br>Niveau ${d.level || 1} — ${esc(lv.title)} · ${d.xp || 0} XP<br>Objets : ${(d.collected || []).length} / 16 · Griots : ${(d.heard || []).length} / 12<br>Temps de jeu : ${fmtTime(d.playTime || 0)}<br><small>Sauvegardé le ${new Date(d.updated || Date.now()).toLocaleString('fr-FR')}${d.migratedFrom ? ' · importé de la version 1' : ''}</small></div>
         <button class="btn" data-act="slot-continue" data-n="${n}">Continuer</button>
-        <div style="display:flex;gap:8px"><button class="btn dark" style="flex:1" data-act="slot-new" data-n="${n}">Nouvelle partie</button><button class="btn dark" data-act="slot-delete" data-n="${n}" title="Effacer">🗑</button></div></div>`;
+        <div style="display:flex;gap:8px"><button class="btn dark" style="flex:1" data-act="slot-new" data-n="${n}">Nouvelle partie</button><button class="btn dark" data-act="slot-delete" data-n="${n}" title="Effacer">🗑</button></div>
+        <div class="slot-files"><button class="btn dark" data-act="slot-export" data-n="${n}">💾 Exporter</button><button class="btn dark" data-act="slot-import" data-n="${n}">📂 Importer</button></div></div>`;
     }).join('');
   },
   // ---------- Récompenses ----------
@@ -168,6 +170,28 @@ Object.assign(UI.prototype, {
 const MARK_TEX = { offer: () => badgeTex('q-offer', '!', '#F5C760'), turnin: () => badgeTex('q-turn', '?', '#9fe07a') };
 
 Object.assign(Game.prototype, {
+  // ---------- Export / import d'une partie ----------
+  exportSlot(n) {
+    if (n === this.state.slot) this.saveNow();
+    const f = exportSave(n); if (!f) { this.ui.toast('Aucune partie à exporter.'); return; }
+    const url = URL.createObjectURL(new Blob([f.text], { type: 'application/json' })), a = document.createElement('a');
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+    this.ui.toast(`Partie de l'emplacement ${n} exportée : garde bien le fichier.`, true);
+  },
+  pickSave(n) {
+    const inp = $('#save-file'); inp.value = '';
+    inp.onchange = () => { if (inp.files[0]) this.importFile(n, inp.files[0]); }; inp.click();
+  },
+  async importFile(n, file) {
+    const S = this.state, ui = this.ui; let d;
+    try { d = await readSaveFile(file); } catch (e) { ui.toast(esc(e.message), false, 6000); return; }
+    const go = () => {
+      if (!S.importSlot(n, d)) { ui.toast('Import impossible : le navigateur refuse d’enregistrer la partie.', false, 6000); return; }
+      if (S.slot === n) { ui.iconCache = {}; if (this.world && !this.world.isMuseum) this.world.refreshObjects(); }
+      ui.renderSlots(); ui.updateHome(); ui.toast(`Partie importée dans l'emplacement ${n}.`, true);
+    };
+    if (GameState.readSlot(n)) ui.confirm('Importer la partie', `Partie du fichier : niveau ${d.level}, ${d.collected.length} / 16 objets. Elle remplacera définitivement celle de l'emplacement ${n}. Continuer ?`, 'Remplacer', go); else go();
+  },
   actionV2(act, el) {
     const S = this.state, ui = this.ui, n = el && +el.dataset.n;
     switch (act) {
@@ -185,6 +209,8 @@ Object.assign(Game.prototype, {
         const go = () => { S.newSlot(n); ui.iconCache = {}; if (this.world && !this.world.isMuseum) this.world.refreshObjects(); this.continueGame(); };
         if (GameState.readSlot(n)) ui.confirm('Nouvelle partie', `L'emplacement ${n} contient déjà une partie. Elle sera remplacée. Continuer ?`, 'Remplacer', go); else go(); break; }
       case 'slot-delete': ui.confirm('Effacer la partie', `Effacer définitivement la partie de l'emplacement ${n} ?`, 'Effacer', () => { S.deleteSlot(n); ui.renderSlots(); ui.updateHome(); ui.toast(`Emplacement ${n} effacé.`); }); break;
+      case 'slot-export': this.exportSlot(n); break;
+      case 'slot-import': this.pickSave(n); break;
       case 'reward-ok': ui.closeReward(); break;
       case 'cine-skip': this.director.skip(); break;
       case 'cine-next': if (this.director.active) { this.narrator.stop(); this.director.nextShot(); } break;

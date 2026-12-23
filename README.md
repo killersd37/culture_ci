@@ -60,6 +60,8 @@ Accueil → **Jouer** (emplacements) ou **Continuer** → **Menu principal** : A
 ## Sauvegardes
 Trois emplacements dans le navigateur (`localStorage`), avec sauvegarde automatique. Depuis l'écran des emplacements, on peut **Continuer**, faire une **Nouvelle partie** ou **Effacer** (après confirmation). Les sauvegardes sont versionnées : une partie de la version 1 est convertie automatiquement dans l'emplacement 1.
 
+**Exporter** enregistre une partie dans un fichier `.json` (aussi dans Paramètres → Sauvegarde). **Importer** la remet dans l'emplacement choisi, sur cet appareil ou un autre. Le contenu du fichier est vérifié : seuls les champs et identifiants connus du jeu sont repris (`src/js/25-sauvegarde.js`).
+
 ## Paramètres et accessibilité
 Les paramètres sont rangés en rubriques : Général, Audio, Graphismes, Contrôles, Langue, Sauvegarde.
 - Son : volumes (général, musique, effets, balafon, voix) et vitesse de la voix.
@@ -94,6 +96,7 @@ Le code est fait de **modules ES** : chaque fichier importe explicitement ce qu'
 | `src/data/c-fiches.js` | Fiches patrimoniales, sources, statuts de vérification, salles du musée |
 | `src/data/d-minigames.js` | Contenu des mini-jeux (niveaux, motifs, masques, fils) |
 | `src/js/20-core.js` | État et sauvegardes versionnées, audio, personnages |
+| `src/js/25-sauvegarde.js` | Export et import d'une partie dans un fichier, avec vérification |
 | `src/js/30-world.js` | Moteur 3D, terrain, décors, caméra |
 | `src/js/35-living.js` | Villages vivants : habitants, animaux, intérieurs, jour et nuit |
 | `src/js/40-systems.js` | Missions, succès, récompenses, narrateur (synthèse vocale), cinématiques |

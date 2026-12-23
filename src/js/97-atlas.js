@@ -199,7 +199,8 @@ UI.prototype.renderSettings = function () {
   else if (cat === 'save') { const d = S.slot != null ? GameState.readSlot(S.slot) : null;
     pane = `<h3>Sauvegarde</h3><p>${S.slot != null ? `Partie en cours : <b>emplacement ${S.slot}</b>${d && d.updated ? ` · dernière sauvegarde ${new Date(d.updated).toLocaleString('fr-FR')}` : ''}.` : 'Aucune partie chargée.'}</p>
       <p class="note">La partie est sauvegardée automatiquement toutes les quelques secondes, dans ce navigateur. Trois emplacements sont disponibles depuis « Jouer ».</p>
-      <div class="endbtns" style="justify-content:flex-start"><button class="btn green" data-act="save-now">💾 Sauvegarder maintenant</button><button class="btn dark" data-act="reset">Réinitialiser cette partie</button></div>`; }
+      <p class="note">Effacer les données du navigateur efface aussi les parties. Exporte la tienne dans un fichier pour la garder ou la reprendre sur un autre appareil : « Jouer », puis « Importer ».</p>
+      <div class="endbtns" style="justify-content:flex-start"><button class="btn green" data-act="save-now">💾 Sauvegarder maintenant</button>${S.slot != null ? `<button class="btn dark" data-act="slot-export" data-n="${S.slot}">Exporter dans un fichier</button>` : ''}<button class="btn dark" data-act="reset">Réinitialiser cette partie</button></div>`; }
   $('#settings-body').innerHTML = `<div class="set-layout"><nav class="set-cats">${SET_CATS.map(([k, ic, n]) => `<button class="${k === cat ? 'on' : ''}" data-act="set-cat" data-cat="${k}">${ic} ${n}</button>`).join('')}</nav><div class="set-pane">${pane}</div></div>`;
 };
 
