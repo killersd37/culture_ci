@@ -9,7 +9,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    ===================================================================== */
 const LOTS = {
   commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb' },
-  akan: { case: 'models/akan/case.glb', manguier: 'models/akan/manguier.glb' },
+  decor: { decor: 'models/commun/decor.glb', manguier: 'models/akan/manguier.glb' }, // végétation, objets et animaux des quatre mondes
+  akan: { case: 'models/akan/case.glb' },
 };
 const DELAI_MAX = 12000; // ms : au-delà, on démarre avec les anciens visuels
 const prets = {}, enCours = {};
@@ -32,7 +33,8 @@ export const modele = nom => prets[nom] || null;
 
 /** Maillages d'un niveau de détail : [{ geometry, material }] */
 function niveau(nom, n) {
-  const racine = modele(nom)?.scene.getObjectByName(`${nomObjet[nom]}_LOD${n}`), liste = [];
+  const [fichier, piece] = nom.split(':'); // « decor:palm » : pièce d'un fichier groupé
+  const racine = modele(fichier)?.scene.getObjectByName(`${piece || nomObjet[fichier]}_LOD${n}`), liste = [];
   racine?.traverse(o => { if (o.isMesh) liste.push(o); });
   return liste;
 }

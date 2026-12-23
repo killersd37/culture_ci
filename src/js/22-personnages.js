@@ -10,7 +10,7 @@ const COIFFES = { kufi: 'coiffe_kufi', crown: 'coiffe_couronne', headwrap: 'coif
 const PEAU_BASE = new THREE.Color(0x7a4a2e); // couleur de peau peinte dans le modèle
 // [fond, fil 1, fil 2, motif] — motif 0 : bandes à blocs, 1 : rayures. Aucun motif nommé.
 const TISSUS = { kita: [0xd9a02c, 0x2f6b34, 0x8a2a1c, 0], kita2: [0x9a3a22, 0xe0ac38, 0x1e1a16, 0], indigo: [0x24386e, 0xdfe3ea, 0x16234a, 1], raphia: [0xc9a562, 0x8a6430, 0xb58d4a, 1] };
-const DISTANCE = 11; // m : au-delà, version allégée
+const DISTANCE = 22; // m : au-delà, version allégée
 const _r = new THREE.Quaternion(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _c = new THREE.Color();
 const PENTE_G = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -THREE.MathUtils.degToRad(38)), PENTE_G_INV = PENTE_G.clone().invert();
 

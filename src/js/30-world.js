@@ -273,7 +273,7 @@ export class World {
   async build(progress = () => {}) {
     this.blockKinds = new Set();
     const d = this.def;
-    await chargerLot(d.id);
+    await Promise.all([chargerLot('decor'), chargerLot(d.id)]);
     // zones réservées : apparition, Griots, objets
     this.keep.push({ x: d.spawn[0], z: d.spawn[1], r: 3 });
     d.griots.forEach(g => this.keep.push({ x: g.pos[0], z: g.pos[1], r: 2.6 }));
@@ -373,10 +373,11 @@ export class World {
       });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere(); im.castShadow = !NOSHADOW.has(kind); im.receiveShadow = true; im.name = 'inst:' + kind;
-      const glb = MODELES_MONDE[this.def.id]?.[kind];
+      const glb = MODELES_MONDE[this.def.id]?.[kind] || MODELES_DECOR[kind];
       if (glb && CopiesModele.possible(glb.nom)) {
         const mats = list.map((_, i) => new THREE.Matrix4().fromArray(im.instanceMatrix.array, i * 16)), cols = list.map((_, i) => new THREE.Color().fromArray(im.instanceColor.array, i * 3));
-        const copies = new CopiesModele(glb.nom, mats, cols, glb.distance, glb.vent ? windMat('tree', true) : null);
+        const copies = new CopiesModele(glb.nom, mats, cols, glb.distance * (this.state.settings.quality === 'high' ? 1.8 : 1), glb.vent ? windMat(glb.vent, true) : null);
+        copies.maillages.forEach(m => { m.castShadow = !NOSHADOW.has(kind); });
         copies.maillages.forEach(m => this.group.add(m)); copies.trier(1, this.engine.camera.position);
         this.updaters.push(dt => copies.trier(dt, this.engine.camera.position));
         im.visible = false; // l'ancien volume, invisible, sert encore d'obstacle à la caméra
@@ -878,7 +879,13 @@ export class Bursts {
 /* ---------- Vent : déformation des sommets dans le shader ---------- */
 export const WIND = { time: { value: 0 } };
 // Modèles Blender qui remplacent un décor généré, monde par monde (distance : passage à la version allégée)
-const MODELES_MONDE = { akan: { houseRect: { nom: 'case', distance: 26 }, mango: { nom: 'manguier', distance: 24, vent: true } } };
+const MODELES_MONDE = { akan: { houseRect: { nom: 'case', distance: 26 } },
+  gour: { baobab: { nom: 'decor:baobab_sec', distance: 32, vent: 'tree' }, bush: { nom: 'decor:bush_sec', distance: 14, vent: 'tree' } } }; // feuillages secs de la savane du Nord
+// Décor partagé par les quatre mondes : distance (m) de passage à la version allégée
+const MODELES_DECOR = { mango: { nom: 'manguier', distance: 24, vent: 'tree' } };
+for (const [k, distance] of Object.entries({ baobab: 32, palm: 24, tropical: 28, kapok: 38, acacia: 26, karite: 24, bush: 14, banana: 18 })) MODELES_DECOR[k] = { nom: 'decor:' + k, distance, vent: 'tree' };
+for (const [k, distance] of Object.entries({ fern: 12, grass: 9, reed: 14 })) MODELES_DECOR[k] = { nom: 'decor:' + k, distance, vent: 'grass' };
+for (const [k, distance] of Object.entries({ rock: 18, termite: 20, jar: 12, mortar: 12, log: 14, djembe: 11, stake: 16, stall: 18 })) MODELES_DECOR[k] = { nom: 'decor:' + k, distance };
 const WIND_KINDS = new Set(['baobab', 'palm', 'mango', 'tropical', 'kapok', 'acacia', 'karite', 'banana', 'bush', 'fern', 'grass', 'reed']);
 function windMat(type, modele = false) {
   return sharedMat('wind-' + type + (modele ? '-glb' : ''), () => {
