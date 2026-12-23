@@ -15,8 +15,9 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/
   '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${PROFILE}`,
   `--window-size=${W},${H}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', 'about:blank'], { stdio: 'ignore' });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-let ver; for (let i = 0; i < 50; i++) { try { ver = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (ver.length) break; } catch { } await sleep(200); }
-const page = ver.find(t => t.type === 'page');
+// Le premier démarrage de Chrome peut être lent (GitHub Actions) : jusqu'à 60 s
+let page; for (let i = 0; i < 300 && !page; i++) { try { page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find(t => t.type === 'page'); } catch { } if (!page) await sleep(200); }
+if (!page) { console.log('SCENARIO ERROR Chrome ne répond pas'); chrome.kill(); process.exit(1); }
 const ws = new WebSocket(page.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
 let id = 0; const pend = new Map(); const logs = [];
 ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); }

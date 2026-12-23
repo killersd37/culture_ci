@@ -34,7 +34,8 @@ for (const f of scenarios) {
     const p = spawn(process.execPath, [join(here, 'cdp.mjs'), join(here, 'scenarios', f), ...(VIEWPORT[name] || ['1280', '720'])],
       { env: { ...process.env, BASE_URL, SHOTS_DIR: join(here, 'shots') } });
     p.stdout.on('data', d => buf += d); p.stderr.on('data', d => buf += d);
-    p.on('close', () => resolve(buf));
+    // Un script qui plante avant la fin compte comme un échec
+    p.on('close', code => resolve(code ? buf + `\nSCENARIO ERROR arrêt anormal (code ${code})` : buf));
   });
   await writeFile(join(outDir, name + '.log'), out);
   const bad = out.split('\n').filter(l => FAIL.test(l));
