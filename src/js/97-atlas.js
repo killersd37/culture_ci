@@ -208,7 +208,7 @@ UI.prototype.updateClock = function (t) {
   const el = $('#hud-clock'); if (!el) return; const w = this.g.world;
   if (!w || w.isMuseum) { el.classList.add('hidden'); return; } el.classList.remove('hidden');
   const p = periodName(t), wx = this.g.weatherName();
-  el.innerHTML = `${PERIOD_ICON[p]} ${p} · ${Math.floor(t * 24)} h <span class="wx" title="${wx.name}">${wx.icon}</span>`;
+  el.innerHTML = `${PERIOD_ICON[p]} <span class="per">${p} · </span>${Math.floor(t * 24)} h <span class="wx" title="${wx.name}">${wx.icon}</span>`;
 };
 
 /* ---------------- 24 · Fin : liste des résultats ---------------- */

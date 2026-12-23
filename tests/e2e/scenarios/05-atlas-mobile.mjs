@@ -19,6 +19,13 @@ export default async function (t) {
   console.log(await ev(`(() => { const m = document.querySelector('#obj-marker'); if (m.classList.contains('hidden')) return 'ERR: marqueur absent';
     const r = m.querySelector('i').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     return e && !m.contains(e) ? 'marqueur traversé par les clics' : 'ERR: le marqueur bloque les clics'; })()`));
+  // Même avec le titre le plus long et l'heure la plus longue, le niveau et la mission ne touchent pas le compteur, l'heure ni la mini-carte
+  console.log(await ev(`(() => { const lv = document.querySelector('#hud-level'), old = lv.textContent, n = document.querySelector('#hud-count'), on = n.textContent, R = s => document.querySelector(s).getBoundingClientRect(), bad = [];
+    n.textContent = '16 / 16'; __game.ui.updateClock(0.75);
+    for (const title of ['Jeune initié', 'Apprenti de la mémoire', 'Gardien du patrimoine']) { lv.textContent = 'Niveau 5 · ' + title;
+      for (const a of ['.hud-tl', '.mission']) for (const b of ['.counter', '#hud-clock', '.minimap']) { const p = R(a), q = R(b); if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) bad.push(title + ' ' + a + '/' + b); }
+      if (R('.hud-tl').bottom > R('.mission').top) bad.push(title + ' niveau/mission'); if (lv.scrollWidth > lv.clientWidth) bad.push(title + ' texte coupé'); }
+    lv.textContent = old; n.textContent = on; return bad.length ? 'ERR: haut de l’écran : ' + bad.join(', ') : 'compteur dégagé'; })()`));
   await ev("__game.mg.open('korhogo')"); await ev("__game.action('mg-start')"); await sleep(600); await shot('c-kor');
   console.log('board right', await ev("document.querySelector('#kpz-board').getBoundingClientRect().right"), 'vw', await ev("innerWidth"));
   await ev("__game.mg.close()"); await settle();

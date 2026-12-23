@@ -696,6 +696,15 @@ html,body{font-optical-sizing:auto}
 .ribbon{box-shadow:0 3px 0 #6d3f0c,0 7px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.5)}
 .scroll{scrollbar-color:#a8752c rgba(20,12,6,.35);scrollbar-width:thin}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Haut de l'écran sur téléphone : le niveau et la mission s'arrêtent avant le compteur et la mini-carte */
+@media (max-width:760px){
+  .hud-tl{max-width:calc(100vw - 138px);gap:8px;padding-right:12px}
+  .lvl{min-width:0}.lvl b{font-size:14px;line-height:1.15;margin-bottom:2px}
+  .counter{font-size:17px;gap:6px;padding:3px 10px 3px 5px}.counter svg{width:26px;height:23px}
+  .clock .per{display:none}
+  .mission{max-width:min(330px,calc(100vw - 140px))}
+}
+@media (max-width:350px){.mission{top:calc(94px + var(--safe-t))}}
 @media (max-width:760px){.panel{border-radius:18px}.panel::after{left:12px;right:12px}.btn{min-height:44px}}
 </style>
 </head>

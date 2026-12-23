@@ -13,6 +13,9 @@ export default async function (t) {
   console.log('draw', await ev("JSON.stringify(__game.engine.renderer.info.render)"), 'visible npcs', await ev("__game.world.npcs.filter(n=>n.h.root.visible).length"));
   // Griot Nanan
   await ev("(()=>{const g=__game.world.griots.find(g=>g.id==='nanan');__game.player.spawn(__game.world,g.pos.x,g.pos.z+2,Math.PI);})()"); await sleep(700);
+  // Attendre que le jeu détecte le griot : le délai varie selon la charge de la machine
+  for (let i = 0; i < 50 && await ev("__game.near && __game.near.id") !== 'nanan'; i++) await sleep(200);
+  console.log('near griot', await ev("__game.near && __game.near.kind+':'+__game.near.id"));
   await ev("__game.interact()"); await sleep(2500); await shot('v2b-griot-dialog');
   for (let k = 0; k < 8 && await ev("!!__game.dlg"); k++) { await ev("__game.ui.finishTyping(); __game.dlgNext()"); await sleep(250); }
   await sleep(500);
