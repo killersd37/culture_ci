@@ -445,7 +445,7 @@ export class World {
     const n = Math.max(0, this.q.villagers - 4), R = this.rnd;
     this.waypoints = this.paths.flat().filter(([x, z]) => Math.hypot(x, z) < 46);
     for (let i = 0; i < n && this.waypoints.length; i++) {
-      const v = makeVillager(R), wp = this.waypoints[Math.floor(R() * this.waypoints.length)];
+      const v = makeVillager(R, this.def.id), wp = this.waypoints[Math.floor(R() * this.waypoints.length)];
       v.root.position.set(wp[0] + R() * 2, this.h(wp[0], wp[1]), wp[1] + R() * 2); this.group.add(v.root);
       this.villagers.push({ h: v, pos: v.root.position, target: null, wait: R() * 3, face: 0, stuck: 0, last: new THREE.Vector3() });
     }

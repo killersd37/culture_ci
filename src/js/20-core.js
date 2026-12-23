@@ -4,6 +4,7 @@ import { CONFIG, GRIOTS, OBJECTS, WORLDS, defaultQuality } from './10-config-dat
 import { LEVELS } from '../data/b-quests.js';
 import { modele, objetModele } from './15-modeles.js';
 import { HerosModele } from './21-heros.js';
+import { PersonnageModele } from './22-personnages.js';
 
 /* =====================================================================
    16. SAUVEGARDE — état centralisé du jeu, 3 emplacements, données
@@ -728,31 +729,46 @@ export function makePlayer(tunic = 'orange') {
   // Signature visuelle du jeune initié : tissu à motifs, bandoulière et accessoires visibles.
   return new Humanoid({ outfit: 'initie:' + tunic, skin: 0x5c3520, scarf: 0xD49A2A, bag: true, necklace: true, height: 1.02, pants: 0x3a2618 });
 }
+/** Personnage du monde Akan modélisé dans Blender ; null si le modèle manque (ancien visuel conservé) */
+const GRIOTS_AKAN = new Set(['nanan', 'amenan', 'kouadio', 'ancien']);
+const akan = o => (PersonnageModele.possible() ? new PersonnageModele(o) : null);
+/** Rapproche de l'objectif un personnage modélisé, plus petit que l'ancien, pour les portraits */
+export function cadrer(h) { if (h.cadrage) h.root.position.set(...h.cadrage); return h; }
 export function makeGriot(g) {
   const L = g.look || {};
+  if (GRIOTS_AKAN.has(g.id)) {
+    const h = akan({ corps: L.female ? 'femme' : g.id === 'ancien' ? 'robe' : 'drape', tete: L.female ? 'femme' : 'age', coiffe: L.hat, coiffeCouleur: L.hatColor ?? 0xD49A2A, tissu: L.robe, peau: L.skin, canne: L.staff || 'wood', voute: 0.08, taille: L.female ? 0.95 : 0.98 });
+    if (h) return h;
+  }
   const robe = L.robe || 'kita';
   return new Humanoid({ outfit: robe, long: true, old: true, beard: !!L.beard, female: !!L.female, hat: L.hat || 'none', hatColor: L.hatColor ?? 0xD49A2A,
     staff: L.staff || 'wood', necklace: true, stoop: 0.08, skin: L.skin ?? 0x4a2a18, height: L.female ? 0.95 : 0.98 });
 }
 const VILLAGER_OUTFITS = ['kita', 'kita2', 'stripes:0xf2efe6:0x1E1610', 'stripes:0xD49A2A:0xB84A27', 'indigo', 'tunic:vert', 'tunic:rouge', 'raphia', 'stripes:0x234E36:0xF9F5EB'];
 const NPC_SKINS = [0x5c3520, 0x4a2a18, 0x6b3f26, 0x3e2414, 0x55301c];
-export function makeNPC(d) {
+export function makeNPC(d, monde = (d.id || '').startsWith('akan-') ? 'akan' : null) {
   const L = d.look || {};
-  if (L.robe) return makeGriot({ look: L });
   const h = (d.id || '').split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  if (monde === 'akan') {
+    const p = akan({ corps: L.female ? 'femme' : L.robe || /^kita/.test(L.outfit) ? 'drape' : 'tunique', tete: L.female ? 'femme' : L.beard ? 'age' : 'homme', coiffe: L.hat || (L.female && !L.child ? 'headwrap' : 'none'), coiffeCouleur: L.hatColor ?? [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB][h % 4],
+      tissu: L.robe || L.outfit || 'tunic:vert', peau: L.skin ?? NPC_SKINS[h % NPC_SKINS.length], canne: L.staff || 'none', enfant: !!L.child, taille: L.child ? 0.68 : L.female ? 0.95 : 1 });
+    if (p) return p;
+  }
+  if (L.robe) return makeGriot({ look: L });
   return new Humanoid({ outfit: L.outfit || 'tunic:vert', long: !!L.female && !L.child, female: !!L.female, beard: !!L.beard,
     hat: L.hat || (L.female && !L.child ? 'headwrap' : 'none'), hatColor: L.hatColor ?? [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB][h % 4],
     staff: L.staff || 'none', skin: L.skin ?? NPC_SKINS[h % NPC_SKINS.length], height: L.child ? 0.64 : (L.female ? 0.95 : 1) });
 }
-export function makeVillager(rnd) {
+export function makeVillager(rnd, monde) {
   const female = rnd() < 0.5;
   const palette = [0xB84A27, 0xD49A2A, 0x234E36, 0xF9F5EB, 0x2a4a6a];
   const hat = female ? 'headwrap' : (rnd() < 0.42 ? 'kufi' : 'none');
   const outfit = VILLAGER_OUTFITS[Math.floor(rnd() * VILLAGER_OUTFITS.length)];
-  return new Humanoid({ outfit, long: female, female, hat,
+  const o = { outfit, long: female, female, hat,
     hatColor: palette[Math.floor(rnd() * palette.length)], skin: [0x5c3520, 0x4a2a18, 0x6b3f26, 0x3e2414, 0x70452d][Math.floor(rnd() * 5)],
     necklace: rnd() < 0.35, scarf: rnd() < 0.22 ? palette[Math.floor(rnd() * palette.length)] : null,
-    height: 0.88 + rnd() * 0.16 });
+    height: 0.88 + rnd() * 0.16 };
+  return (monde === 'akan' && akan({ corps: female ? 'femme' : /^(kita|stripes)/.test(outfit) ? 'drape' : 'tunique', tete: female ? 'femme' : 'homme', coiffe: hat, coiffeCouleur: o.hatColor, tissu: outfit, peau: o.skin, canne: 'none', taille: o.height })) || new Humanoid(o);
 }
 
 /* =====================================================================
