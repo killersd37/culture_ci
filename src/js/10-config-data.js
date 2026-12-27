@@ -416,7 +416,7 @@ export const ALL_OBJECT_IDS = WORLDS.flatMap(w => w.objects.map(o => o.id));
    --------------------------------------------------------------------- */
 export const I18N = {
   fr: {
-    subtitle: "À la découverte du patrimoine ivoirien", play: 'Jouer', continue: 'Continuer', about: 'À propos', settings: 'Paramètres', quit: 'Quitter',
+    subtitle: "À la découverte du patrimoine ivoirien", play: 'Jouer', continue: 'Continuer', about: 'À propos', site: 'Le Voyage des Griots sur PC et Android', settings: 'Paramètres', quit: 'Quitter',
     tagline: 'Notre culture, notre force !', chooseWorld: 'Choisissez votre monde', explore: 'Explorer', locked: 'Verrouillé',
     unlockCond: 'Récupère les 4 objets de « {w} » pour ouvrir ce monde.', collected: 'Objets collectés : {n} / 4',
     museum: 'Musée des Griots', journal: 'Journal', talk: 'PARLER', play2: 'JOUER', read: 'LIRE LE PANNEAU', pick: 'RAMASSER', view: 'VOIR LA VITRINE', exitMuseum: 'SORTIR DU MUSÉE', consult: 'CONSULTER',
@@ -435,7 +435,7 @@ export const I18N = {
     travelTitle: 'Voyager ?', travelText: 'Partir vers « {w} » ?', go: 'Partir', yes: 'Oui, recommencer',
   },
   en: {
-    subtitle: 'Discovering the heritage of Côte d’Ivoire', play: 'Play', continue: 'Continue', about: 'About', settings: 'Settings', quit: 'Quit',
+    subtitle: 'Discovering the heritage of Côte d’Ivoire', play: 'Play', continue: 'Continue', about: 'About', site: 'Le Voyage des Griots on PC and Android', settings: 'Settings', quit: 'Quit',
     tagline: 'Our culture, our strength!', chooseWorld: 'Choose your world', explore: 'Explore', locked: 'Locked',
     unlockCond: 'Collect the 4 objects of “{w}” to open this world.', collected: 'Objects collected: {n} / 4',
     museum: 'Griots Museum', journal: 'Journal', talk: 'TALK', play2: 'PLAY', read: 'READ THE PANEL', pick: 'PICK UP', view: 'VIEW THE SHOWCASE', exitMuseum: 'LEAVE THE MUSEUM', consult: 'CONSULT',
