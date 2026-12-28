@@ -8,7 +8,7 @@ export default async function (t) {
   await ev("document.querySelector('[data-act=slot-new][data-n=\"2\"]').click()");
   for (let i = 0; i < 60; i++) { await sleep(1000); if (await ev("__game.mode") === 'cine') break; }
   for (let k = 0; k < 6; k++) { await sleep(2600); await shot('v2b-pro' + k); console.log('shot', k, await ev("__game.director.cur && __game.director.cur.i"), await ev("JSON.stringify(__game.engine.camera.position.toArray().map(v=>+v.toFixed(1)))")); await ev("__game.director.nextShot()"); }
-  await sleep(1500);
+  await sleep(1500); await ev("__game.ui.closeOverlay('mission')"); await sleep(300);
   console.log('mode', await ev("__game.mode"), 'tracked', await ev("__game.state.tracked"), '|', await ev("document.querySelector('#mission-text').textContent"));
   console.log('draw', await ev("JSON.stringify(__game.engine.renderer.info.render)"), 'visible npcs', await ev("__game.world.npcs.filter(n=>n.h.root.visible).length"));
   // Griot Nanan

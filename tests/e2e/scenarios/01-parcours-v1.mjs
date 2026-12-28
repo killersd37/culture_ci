@@ -7,6 +7,7 @@ export default async (A) => {
   await A.ev(`document.querySelector('[data-act=slot-new][data-n="1"]').click()`);
   for (let i = 0; i < 60; i++) { await A.sleep(400); if (await A.ev(`__game.mode==='cine'`)) break; }
   await A.sleep(800); await A.key('Escape', 'Escape'); await waitPlay();
+  await A.sleep(300); console.log('mission shown after skip:', await A.ev(`__game.ui.top()==='mission' ? 'ok' : 'ERR: ' + __game.ui.top()`)); await A.ev(`__game.ui.closeOverlay('mission')`);
   console.log('prologue skipped with Esc:', await A.ev(`__game.mode`), await A.ev(`__game.state.cines.has('prologue')`));
   await A.ev(`__game.ui.showReward = function(){ __game.audio.play('ok'); }; __game.state.settings.voiceOn=false`); // récompenses testées ailleurs
   const tp = (x, z) => A.ev(`(()=>{const g=__game;g.player.pos.x=${x};g.player.pos.z=${z};g.player.pos.y=g.world.heightAt(${x},${z});return 1})()`);

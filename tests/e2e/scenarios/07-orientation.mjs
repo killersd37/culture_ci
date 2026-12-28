@@ -22,5 +22,5 @@ export default async function (t) {
   await ev("__game.action('settings')"); await sleep(300); await voir('reglages'); await ev("__game.ui.closeAll()");
   await ev("__game.action('hub-adventure')"); await waitMode('play'); await settle(); await sleep(800);
   await ev("__game.ui.setPrompt && document.querySelector('#prompt').classList.add('show')"); await voir('jeu');
-  for (const [act, nom] of [['pause', 'pause'], ['journal', 'journal'], ['map', 'carte'], ['inventory', 'besace']]) { await ev(`__game.action('${act}')`); await sleep(400); await voir(nom); await ev("__game.ui.closeAll()"); }
+  for (const [act, nom] of [['pause', 'pause'], ['ma-mission', 'mission'], ['journal', 'journal'], ['map', 'carte'], ['inventory', 'besace']]) { await ev(`__game.action('${act}')`); await sleep(400); await voir(nom); await ev("__game.ui.closeAll()"); }
 }

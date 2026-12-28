@@ -785,6 +785,23 @@ body:not(.touch) .touch-only{display:none}
   .reward .big{font-size:36px}.reward h2{font-size:21px}.storywin{flex-direction:row}.story-portrait{width:130px;height:150px}
 }
 @media (max-height:520px) and (max-width:690px) and (orientation:landscape){.hud-col{grid-template-columns:repeat(3,auto)}.hud-tl,.mission{max-width:190px}}
+/* ---------- Début de partie : « Ta mission » et premiers pas ---------- */
+.miswin{width:min(460px,100%);text-align:center;gap:12px}
+.mis-tete .panel-title{margin:0}#mis-but{margin:4px 0 0;font-family:'Lilita One';font-size:clamp(20px,5.4vw,25px);line-height:1.15;color:#fff}
+#mis-etapes{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:left}
+#mis-etapes li{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.28);border-radius:14px;padding:9px 12px}
+#mis-etapes i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold-l);color:#3a1d06;font:400 22px 'Lilita One'}
+#mis-etapes b{display:block;font-size:calc(16px * var(--fs));line-height:1.2}#mis-etapes small{font-size:calc(13.5px * var(--fs));opacity:.9;line-height:1.3}
+#mis-bilan{margin:0;font-weight:800;color:var(--gold-l);font-size:calc(15px * var(--fs))}#mis-aide{opacity:.85;font-weight:700;font-size:calc(12.5px * var(--fs))}
+.debutant .hud-col .round:not([data-act=pause]){display:none}
+body[class*=pas-] #mission{border-left-width:6px;background:rgba(30,22,16,.9)}body[class*=pas-] #mission-dist{display:none}body[class*=pas-] #mission-quest{font-size:1.15em;color:#fff}
+@keyframes appel{50%{box-shadow:0 0 0 12px rgba(255,211,77,.28),0 0 22px 6px rgba(255,211,77,.65)}}
+.pas-0 .joy,.pas-main #btn-act.show{animation:appel 1.3s ease-in-out infinite}
+@media (max-height:520px) and (orientation:landscape){
+  .miswin{width:min(680px,100%)!important;gap:8px}#mis-but{font-size:19px;margin:0}#mis-etapes{grid-template-columns:repeat(3,1fr)}#mis-etapes li{flex-direction:column;text-align:center;gap:5px;padding:8px}#mis-etapes i{width:30px;height:30px;font-size:18px}#mis-etapes b{font-size:14px}#mis-etapes small{font-size:12px}#mis-bilan{font-size:13.5px}#mis-ok{align-self:center;padding:6px 34px;font-size:19px}
+}
+@media (max-height:310px) and (orientation:landscape){#mis-aide,#mis-etapes i{display:none}.miswin{gap:5px}}
+@media (prefers-reduced-motion:reduce){.pas-0 .joy,.pas-main #btn-act.show{animation:none;box-shadow:0 0 0 6px rgba(255,211,77,.5)}}
 </style>
 </head>
 <body>
@@ -974,6 +991,7 @@ body:not(.touch) .touch-only{display:none}
     <h2 class="panel-title" data-i18n="pauseTitle">Pause</h2>
     <div class="pause-menu">
       <button class="btn" data-act="close-overlay" data-i18n="resume">Reprendre</button>
+      <button class="btn green" data-act="ma-mission" data-i18n="maMission">Ma mission</button>
       <button class="btn dark" data-act="journal" data-i18n="journal">Journal</button>
       <button class="btn dark" data-act="inventory" data-i18n="bag">Ma Besace</button>
       <button class="btn dark" data-act="map" data-i18n="map">Carte</button>
@@ -984,6 +1002,17 @@ body:not(.touch) .touch-only{display:none}
       <button class="btn dark" data-act="ency">Encyclopédie culturelle</button>
       <button class="btn dark" data-act="main-menu" data-i18n="mainMenu">Menu principal</button>
     </div>
+  </div>
+</section>
+
+<!-- =================== TA MISSION =================== -->
+<section id="scr-mission" class="screen overlay">
+  <div class="panel win miswin" role="dialog" aria-labelledby="mis-titre">
+    <div class="mis-tete"><h2 class="panel-title" id="mis-titre">Ta mission</h2><p id="mis-but"></p></div>
+    <ol id="mis-etapes"></ol>
+    <p id="mis-bilan"></p>
+    <button class="btn big" id="mis-ok" data-act="close-overlay">C’est parti !</button>
+    <small id="mis-aide"></small>
   </div>
 </section>
 

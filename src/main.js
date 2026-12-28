@@ -18,4 +18,5 @@ import './js/92-game.js';
 import './js/95-v2.js';
 import './js/97-atlas.js';
 import './js/98-ecran.js';
+import './js/98-debut.js';
 import './js/99-boot.js';
