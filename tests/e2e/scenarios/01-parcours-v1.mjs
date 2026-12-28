@@ -22,16 +22,16 @@ export default async (A) => {
   await A.key('KeyE', 'e'); await A.sleep(1500);
   console.log('dialog open:', await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`), await A.ev(`document.querySelector('#dlg-name').textContent`));
   await A.shot('10-dialog');
-  for (let i = 0; i < 10 && await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`); i++) { await A.ev(`document.querySelector('#dlg-next').click()`); await A.sleep(250); if (i == 6) await A.shot('11-reveal'); }
+  for (let i = 0; i < 40 && await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`); i++) { await A.ev(`document.querySelector('#dlg-next').click()`); await A.sleep(250); if (i == 6) await A.shot('11-reveal'); }
   console.log('heard:', await A.ev(`[...__game.state.heard].join()`), 'stool status:', await A.ev(`__game.world.objects.find(o=>o.id==='bia').status`), 'xp', await A.ev('__game.state.xp'));
   // Discover stool
   await tp(0, -18.6); await A.sleep(600);
   console.log('prompt obj:', await A.ev(`document.querySelector('#prompt-text').textContent`));
   await A.shot('12-halo');
-  await A.key('KeyE', 'e'); await A.sleep(2600);
+  await A.key('KeyE', 'e'); await A.sleep(400); await A.ev(`(()=>{document.querySelector('#defi-rep [data-k="0"]')?.click();document.querySelector('#defi-ok')?.click()})()`); await A.sleep(2600);
   console.log('discovery open:', await A.ev(`document.querySelector('#scr-discovery').classList.contains('show')`), await A.ev(`document.querySelector('#disc-name').textContent`));
   await A.shot('13-discovery');
-  await A.ev(`document.querySelector('[data-act=collect]').click()`); await A.sleep(600);
+  await A.ev(`document.querySelector('[data-act=collect]').click()`); await A.sleep(600); for (let k = 0; k < 60 && await A.ev(`!!__game.scene5`); k++) await A.sleep(250);
   console.log('collected:', await A.ev(`[...__game.state.collected].join()`), 'hud', await A.ev(`document.querySelector('#hud-count').textContent`));
   // inventory
   await A.key('KeyB', 'b'); await A.sleep(900); await A.shot('14-inventory');
@@ -45,15 +45,16 @@ export default async (A) => {
   console.log('overlays left:', await A.ev(`__game.ui.overlays.join()`));
   // Hear other two griots -> mission
   for (const [x, z] of [[-20, 7.5], [15.5, 3]]) { await tp(x, z); await A.sleep(500); await A.key('KeyE', 'e'); await A.sleep(400);
-    for (let i = 0; i < 10 && await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`); i++) { await A.ev(`document.querySelector('#dlg-next').click()`); await A.sleep(120); } }
+    for (let i = 0; i < 40 && await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`); i++) { await A.ev(`document.querySelector('#dlg-next').click()`); await A.sleep(120); } }
   await A.sleep(1200);
   console.log('mission dja:', await A.ev(`__game.world.objects.find(o=>o.id==='dja').status`), 'toasts:', await A.ev(`[...document.querySelectorAll('.toast')].map(t=>t.textContent).join(' | ')`));
   console.log('mission text:', await A.ev(`document.querySelector('#mission-text').textContent`));
   // collect remaining 3 via interaction
   for (const id of ['kita', 'okyeame', 'dja']) {
     const p = await A.ev(`JSON.stringify(__game.world.objects.find(o=>o.id==='${id}').pos)`); const { x, z } = JSON.parse(p);
-    await tp(x + 1.6, z + 0.8); await A.sleep(500); await A.key('KeyE', 'e'); await A.sleep(2300);
-    await A.ev(`document.querySelector('[data-act=collect]').click()`); await A.sleep(400);
+    await tp(x + 1.6, z + 0.8); await A.sleep(500); await A.ev(`(__game.releves ||= new Set()).add('dja')`); await A.key('KeyE', 'e'); await A.sleep(400); await A.ev(`(()=>{document.querySelector('#defi-rep [data-k="0"]')?.click();document.querySelector('#defi-ok')?.click()})()`); await A.sleep(2300);
+    for (let k = 0; k < 60 && !await A.ev(`__game.ui.top() === 'discovery'`); k++) { await A.sleep(250); await A.ev(`__game.director.active && __game.director.skip()`); }
+    await A.ev(`document.querySelector('[data-act=collect]').click()`); await A.sleep(400); for (let k = 0; k < 60 && await A.ev(`!!__game.scene5 || !!__game.ui.top()`); k++) { await A.ev(`__game.ui.top() === 'reward' && __game.ui.closeReward()`); await A.sleep(250); }
   }
   console.log('collected:', await A.ev(`[...__game.state.collected].join()`), 'world1 unlocked:', await A.ev('__game.state.isWorldUnlocked(1)'), 'level', await A.ev('__game.state.level'));
   // persistence

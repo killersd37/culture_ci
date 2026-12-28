@@ -31,7 +31,8 @@ GitHub Actions (`.github/workflows/tests.yml`) lance aussi ces tests à chaque p
 | Interagir | E / Entrée, ou clic | Bouton main, ou toucher |
 | Caméra | Glisser la souris, molette | Glisser un doigt, pincer |
 | Journal / Besace / Carte | J / B / M | Boutons du HUD |
-| Choix d'un dialogue | 1 à 4 | Toucher le choix |
+| Chemin doré | G | Bouton aux trois chevrons |
+| Choix d'un dialogue ou d'un défi | 1 à 4 | Toucher le choix |
 | Cinématique | Entrée : plan suivant · Échap : passer | Toucher le sous-titre · bouton « Passer » |
 | Menu | Échap | Bouton ☰ |
 
@@ -48,6 +49,8 @@ Accueil → **Jouer** (emplacements) ou **Continuer** → **Menu principal** : A
   - l'art de Korhogo (puzzle : recomposer une toile découpée, avec rotation au niveau avancé ; la variante « compléter la toile » reste jouable) ;
   - la mémoire des masques (choisir une réponse puis « Valider ») ;
   - l'atelier du tissage (choix des fils et tissage des bandes, avec temps et score).
+- **Défis avant les objets** (`98-suite.js`, `src/donnees/defis.json`) : une question sur le récit du griot, ou une piste de trois éclats pour les 4 objets de mission. Une erreur ne coûte rien. Une flamme s'allume sur la place à chaque objet (décor inventé pour le jeu).
+- **Voix enregistrées** : déposer les fichiers dans `public/voix` (voir son `LISEZMOI.md`).
 - **Villages vivants** : habitants à leur poste, en conversation, qui saluent le joueur. Animaux, bâtiments visitables (le toit s'efface quand on entre), panneaux d'information. Cycle aube, jour, coucher de soleil et nuit, et météo (dégagé, nuageux, pluie), réglables.
 - **Progression** : XP et 5 niveaux (Jeune initié → Gardien du patrimoine), 17 succès.
 - **Musée des Griots** (menu principal) :

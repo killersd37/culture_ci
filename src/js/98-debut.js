@@ -60,7 +60,7 @@ export function itineraire(world, a, b) {
   const res = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !droit(pts[i], pts[j])) j--; res.push(pts[j]); i = j; }
   res.push({ x: b.x, z: b.z }); return res; // jusqu'au lieu lui-même, à portée d'interaction
 }
-class CheminDore {
+export class CheminDore {
   constructor(scene) {
     const s = new THREE.Shape(); s.moveTo(0, 0.42); s.lineTo(0.46, -0.1); s.lineTo(0.46, -0.42); s.lineTo(0, 0.08); s.lineTo(-0.46, -0.42); s.lineTo(-0.46, -0.1); s.closePath();
     const geo = new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); // pointe vers -z

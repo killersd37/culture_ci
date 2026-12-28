@@ -25,7 +25,7 @@ export default async function (t) {
   for (let k = 0; k < 12; k++) { await sleep(400); if (await ev("__game.ui.top()") === 'reward') await ev("__game.ui.closeReward()"); }
   dit('étape 4', await ev("__game.pas.n===3 && !__game.ui.top() || JSON.stringify([__game.pas&&__game.pas.n, __game.ui.top()])")); await shot('pp-5-objet');
   dit('objet rejoint', await marcher("__game.pas.pres") || await ev("JSON.stringify([__game.player.pos,__game.pas.rec.id,__game.pas.rec.pos])")); await sleep(300); await shot('pp-6-prendre');
-  await ev("document.querySelector('#btn-act').click()"); dit('fiche ouverte', await attendre("__game.ui.top()==='discovery'", 60)); await ev("__game.collect()");
+  await ev("document.querySelector('#btn-act').click()"); dit('défi posé', await attendre("__game.ui.top()==='defi'", 20)); await ev("document.querySelector('#defi-rep [data-k=\"0\"]').click(); document.querySelector('#defi-ok').click()"); dit('fiche ouverte', await attendre("__game.ui.top()==='discovery'", 60)); await ev("__game.collect()");
   for (let k = 0; k < 12; k++) { await sleep(400); if (await ev("__game.ui.top()") === 'reward') await ev("__game.ui.closeReward()"); }
   dit('fin du guidage', await ev("!__game.pas && !__game.chemin.m.visible && __game.state.collected.size===1 && !/pas-|debutant/.test(document.body.className) || document.body.className")); await shot('pp-7-fin');
   await ev("__game.action('pause')"); await sleep(200); await ev("document.querySelector('#scr-pause [data-act=ma-mission]').click()"); await sleep(300);

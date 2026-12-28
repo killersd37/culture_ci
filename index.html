@@ -802,6 +802,18 @@ body[class*=pas-] #mission{border-left-width:6px;background:rgba(30,22,16,.9)}bo
 }
 @media (max-height:310px) and (orientation:landscape){#mis-aide,#mis-etapes i{display:none}.miswin{gap:5px}}
 @media (prefers-reduced-motion:reduce){.pas-0 .joy,.pas-main #btn-act.show{animation:none;box-shadow:0 0 0 6px rgba(255,211,77,.5)}}
+/* ---------- Défi, chemin, flammes, chargement ---------- */
+#savoir{width:min(520px,86vw);min-height:92px;margin:0;text-align:center;font-weight:700;font-size:15px;line-height:1.45;color:#f6e7c4}#savoir b{display:block;color:var(--gold-l);font:400 18px 'Lilita One';margin-bottom:4px}
+.defiwin{width:min(500px,100%);text-align:center;gap:10px}#defi-qui{opacity:.9;font-weight:700}#defi-q{margin:0;font:400 calc(20px * var(--fs)) 'Lilita One';line-height:1.2;color:#fff}
+#defi-rep{display:grid;gap:9px}#defi-rep button{min-height:48px;padding:9px 14px;border-radius:12px;border:2px solid #8a5a1c;background:#fff7e0;color:#3a1d06;font:800 calc(15.5px * var(--fs)) 'Nunito';line-height:1.25;cursor:pointer}
+#defi-rep button:hover:not(:disabled),#defi-rep button:focus-visible{background:#ffe8a8}#defi-rep button.juste{background:#2f7d3a;border-color:#a6e39a;color:#fff}#defi-rep button.faux{background:#e8d6bd;color:#6d553b;text-decoration:line-through}
+#defi-aide{margin:0;min-height:42px;font-weight:700;font-size:calc(14px * var(--fs));line-height:1.35}#defi-aide.juste{color:#b9f0ad}#defi-aide.faux{color:#ffd9a0}
+body.scene-flamme :is(.hud-col,#mission,#mission-ptr,.joy,#btn-act,.keys-help,#keys-help){visibility:hidden}
+#hud-chemin.on{background:var(--gold-l);color:#3a1d06}
+#bandeau{position:fixed;left:50%;bottom:12vh;transform:translate(-50%,16px);opacity:0;pointer-events:none;transition:.35s;z-index:60;max-width:88vw;text-align:center;padding:12px 24px;border-radius:16px;background:rgba(30,18,10,.88);border:2px solid var(--gold);color:var(--gold-l);font:400 clamp(18px,4.6vw,26px) 'Lilita One'}#bandeau.show{opacity:1;transform:translate(-50%,0)}
+.pause-menu{display:grid;grid-template-columns:1fr 1fr}.pause-menu .btn{min-height:46px;padding:7px 9px;font-size:15.5px;line-height:1.1}.pause-menu .btn:first-child,.pause-menu .btn:last-child{grid-column:1/-1}#scr-pause .win{width:min(480px,100%)!important}
+@media (max-height:520px) and (orientation:landscape){#savoir{min-height:0;font-size:13px}#scr-loading{gap:10px}.defiwin{width:min(680px,100%)!important;gap:6px}#defi-q{font-size:17px}#defi-rep{grid-template-columns:repeat(3,1fr)}#defi-rep button{font-size:13.5px;padding:7px}#defi-aide{min-height:34px;font-size:13px}
+  #scr-pause .win{width:min(640px,100%)!important}.pause-menu{grid-template-columns:repeat(3,1fr)}.pause-menu .btn{min-height:40px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -814,6 +826,7 @@ body[class*=pas-] #mission{border-left-width:6px;background:rgba(30,22,16,.9)}bo
   <div class="logo"><h1>Le V<span class="o"></span>yage<br>des Griots 3D</h1></div>
   <div class="loadbar"><i id="loadfill"></i></div>
   <p id="loadmsg">Préparation du voyage…</p>
+  <p id="savoir" aria-live="off"></p>
 </section>
 
 <!-- =================== ACCUEIL =================== -->
@@ -898,7 +911,8 @@ body[class*=pas-] #mission{border-left-width:6px;background:rgba(30,22,16,.9)}bo
     <button class="round" data-act="journal" title="Journal (J)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5zm2 2v14h10V5zm2 2h6v2H9zm0 4h6v2H9zm0 4h4v2H9z"/></svg><span class="lbl" data-i18n="journal">Journal</span></button>
     <button class="round" data-act="map" title="Carte (M)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6 0v14l6 2V7z"/></svg><span class="lbl" data-i18n="map">Carte</span></button>
     <button class="round" data-act="recenter" title="Recentrer la caméra (C)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4l1.5-2h3L15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm3 4a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z"/></svg><span class="lbl" data-i18n="recenter">Recentrer caméra</span></button>
-    <button class="round" data-act="toggle-balafon" id="hud-balafon" title="Son balafon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="3" height="9" rx="1"/><rect x="6.5" y="6" width="3" height="8" rx="1"/><rect x="11" y="6" width="3" height="7" rx="1"/><rect x="15.5" y="6" width="3" height="6" rx="1"/><rect x="1" y="16" width="22" height="2" rx="1"/><circle cx="4" cy="20" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="20" cy="20" r="1.6"/></svg><span class="lbl" id="hud-balafon-lbl">Son balafon</span></button>
+    <button class="round" data-act="chemin" id="hud-chemin" title="Montre-moi le chemin (G)" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21l6-5 6 5M6 14.5l6-5 6 5M6 8l6-5 6 5"/></svg><span class="lbl" data-chemin>Montre-moi le chemin</span></button>
+    <button class="round hidden" data-act="toggle-balafon" id="hud-balafon" title="Son balafon"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="6" width="3" height="9" rx="1"/><rect x="6.5" y="6" width="3" height="8" rx="1"/><rect x="11" y="6" width="3" height="7" rx="1"/><rect x="15.5" y="6" width="3" height="6" rx="1"/><rect x="1" y="16" width="22" height="2" rx="1"/><circle cx="4" cy="20" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="20" cy="20" r="1.6"/></svg><span class="lbl" id="hud-balafon-lbl">Son balafon</span></button>
     <button class="round" data-act="pause" title="Menu (Échap)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="16" height="2.5" rx="1"/><rect x="4" y="11" width="16" height="2.5" rx="1"/><rect x="4" y="17" width="16" height="2.5" rx="1"/></svg><span class="lbl" data-i18n="menu">Menu</span></button>
   </div>
   <div class="prompt" id="prompt" data-act="interact"><kbd>E</kbd><span id="prompt-text"></span></div>
@@ -992,6 +1006,7 @@ body[class*=pas-] #mission{border-left-width:6px;background:rgba(30,22,16,.9)}bo
     <div class="pause-menu">
       <button class="btn" data-act="close-overlay" data-i18n="resume">Reprendre</button>
       <button class="btn green" data-act="ma-mission" data-i18n="maMission">Ma mission</button>
+      <button class="btn dark" data-act="chemin" data-chemin>Montre-moi le chemin</button>
       <button class="btn dark" data-act="journal" data-i18n="journal">Journal</button>
       <button class="btn dark" data-act="inventory" data-i18n="bag">Ma Besace</button>
       <button class="btn dark" data-act="map" data-i18n="map">Carte</button>
@@ -1006,6 +1021,19 @@ body[class*=pas-] #mission{border-left-width:6px;background:rgba(30,22,16,.9)}bo
 </section>
 
 <!-- =================== TA MISSION =================== -->
+<section id="scr-defi" class="screen overlay">
+  <div class="panel win defiwin" role="dialog" aria-labelledby="defi-titre">
+    <button class="close" data-act="defi-non" aria-label="Fermer">×</button>
+    <h2 class="panel-title" id="defi-titre">Le défi du griot</h2>
+    <small id="defi-qui"></small>
+    <p id="defi-q"></p>
+    <div id="defi-rep"></div>
+    <p id="defi-aide" aria-live="polite"></p>
+    <button class="btn big hidden" id="defi-ok" data-act="defi-ok">Découvrir l’objet</button>
+  </div>
+</section>
+<div id="bandeau" aria-live="polite"></div>
+
 <section id="scr-mission" class="screen overlay">
   <div class="panel win miswin" role="dialog" aria-labelledby="mis-titre">
     <div class="mis-tete"><h2 class="panel-title" id="mis-titre">Ta mission</h2><p id="mis-but"></p></div>
