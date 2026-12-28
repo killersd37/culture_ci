@@ -7,6 +7,7 @@ Jeu d'exploration éducatif en 3D pour navigateur, sur ordinateur et sur mobile.
 Le jeu livré est **`dist/index.html`** : un seul fichier, Three.js compris. Il suffit de le double-cliquer (Chrome, Edge, Firefox ou Safari récents). Seules les polices viennent d'Internet ; sans connexion, le navigateur utilise des polices de secours.
 
 - **Sur mobile** : héberger `dist/index.html` (GitHub Pages, Netlify…).
+- **Portrait ou paysage** : le jeu suit le téléphone. Pour choisir : bouton « Tourner l'écran » (accueil, menu Pause) ou Paramètres → Général → Sens de l'écran (`src/js/98-ecran.js`). Le navigateur passe alors en plein écran ; sur iPhone, où le sens ne peut pas être bloqué, un message invite à tourner le téléphone.
 - Le fichier `index.html` à la racine est la **source** du jeu : il ne s'ouvre pas en double-clic.
 
 ## Développer

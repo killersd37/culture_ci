@@ -11,7 +11,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg' };
 // Taille d'écran par scénario (les autres : 1280×720)
-const VIEWPORT = { '05-atlas-mobile': ['412', '860', 'mobile'] };
+const VIEWPORT = { '05-atlas-mobile': ['412', '860', 'mobile'], '07-orientation': ['740', '340', 'mobile'], '08-orientation-jeux': ['740', '340', 'mobile'] };
 // Messages de console qui signalent un échec
 const FAIL = /\[EXCEPTION\]|SCENARIO ERROR|^ERR:| ERR: |TIMEOUT|\[error\]|\[log:error\]/m;
 

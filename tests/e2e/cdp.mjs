@@ -36,6 +36,7 @@ const api = {
     if (type !== 'up') await send('Input.dispatchKeyEvent', { type: 'keyDown', ...k }); if (type !== 'down') await send('Input.dispatchKeyEvent', { type: 'keyUp', ...k }); },
   async click(x, y) { await send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 }); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); },
   async drag(x0, y0, x1, y1) { await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: x0, y: y0, button: 'left' }); for (let i = 1; i <= 8; i++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: x0 + (x1 - x0) * i / 8, y: y0 + (y1 - y0) * i / 8, button: 'left', buttons: 1 }); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: x1, y: y1, button: 'left' }); },
+  async size(w, h) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true, screenOrientation: w > h ? { type: 'landscapePrimary', angle: 90 } : { type: 'portraitPrimary', angle: 0 } }); await sleep(450); },
   async touch(type, pts) { await send('Input.dispatchTouchEvent', { type, touchPoints: pts }); },
 };
 try { const sc = await import(pathToFileURL(scenarioPath).href); await sc.default(api); }
