@@ -44,10 +44,10 @@ export const CHAPTERS = [
 export const CINEMATICS = {
   prologue: { title: 'La Quête de la Mémoire Ancestrale', note: 'Récit fictif — les personnages sont inventés. Les informations patrimoniales sont présentées dans les fiches.', shots: [
     { from: [-30, 34, 70], to: [26, 26, 52], look: [0, 0, 0], dur: 6, text: "Il existe des savoirs qui ne s'écrivent pas : ils se racontent, se chantent, se tissent et se sculptent." },
-    { from: [24, 9, -4], to: [12, 7, -9], look: [0, 4, -35], dur: 6, text: "En Côte d'Ivoire, de nombreuses communautés transmettent leur mémoire de génération en génération." },
-    { from: 'mentor:front', to: 'mentor:close', look: 'mentor:head', dur: 5, speaker: 'ancien', text: "Approche, jeune initié. On m'appelle l'Ancien. Je garde les récits de ceux qui voyagent pour apprendre." },
-    { from: 'mentor:close', to: 'mentor:side', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Quatre territoires gardent chacun des fragments de mémoire : le Royaume Akan, les Terres Gour, les Vallées Mandé et les Forêts Krou." },
-    { from: 'mentor:side', to: 'mentor:wide', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Ces fragments, ce sont des savoirs, des arts et des savoir-faire. Écoute les sages, accomplis leurs missions, découvre les objets : ainsi la mémoire sera reconstituée." },
+    { from: [24, 9, -4], to: [12, 7, -9], look: [0, 4, -35], dur: 6, text: "Mais cette nuit, dans quatre territoires de Côte d'Ivoire, seize objets ont quitté leur place. Aucune porte forcée. Aucun bruit." },
+    { from: 'mentor:front', to: 'mentor:close', look: 'mentor:head', dur: 5, speaker: 'ancien', text: "Approche, jeune initié. On m'appelle l'Ancien. Tu veux savoir qui a déplacé ces objets, et pourquoi ? Une page déchirée le dit." },
+    { from: 'mentor:close', to: 'mentor:side', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Ses quatre morceaux sont dispersés : le Royaume Akan, les Terres Gour, les Vallées Mandé et les Forêts Krou en gardent chacun un." },
+    { from: 'mentor:side', to: 'mentor:wide', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Écoute les sages, apprends leurs gestes, retrouve les objets. Chaque territoire accompli te rendra un morceau de la page." },
     { from: 'player:back', to: 'player:high', look: [0, 2, -12], dur: 6, speaker: 'ancien', text: "Ton voyage commence ici. Chapitre 1 : les secrets du Royaume Akan. Nanan Kouassi Yao, sage de la cour, t'attend devant le palais." },
   ] },
   'intro-1': { title: 'Chapitre 2 — Les mémoires des Terres Gour', shots: [
@@ -67,25 +67,29 @@ export const CINEMATICS = {
   ] },
   'outro-0': { title: 'Fragment de mémoire restauré', shots: [
     { from: [8, 6, -6], to: [18, 22, 30], look: [0, 3, -25], dur: 6, text: "Les quatre trésors du Royaume Akan sont réunis. Un premier fragment de mémoire est restauré." },
+    { from: [18, 22, 30], to: [0, 18, 28], look: [0, 2, 0], dur: 6, text: "Sous le dernier objet, un morceau de page t'attendait. On y lit : « Personne n'a volé les seize objets. » Alors, qui les a déplacés ?" },
     { from: [-20, 30, 40], to: [20, 34, 40], look: [0, 0, 0], dur: 6, speaker: 'ancien', text: "Tu as écouté la cour et honoré ses insignes. Au nord, les Terres Gour t'attendent : ouvre la carte quand tu seras prêt." },
   ] },
   'outro-1': { title: 'Fragment de mémoire restauré', shots: [
     { from: [20, 8, 4], to: [10, 24, 34], look: [0, 2, 0], dur: 6, text: "Peintres, sculpteurs et gardiens t'ont confié leurs savoirs. Le deuxième fragment de mémoire est restauré." },
+    { from: [10, 24, 34], to: [0, 18, 28], look: [0, 2, 0], dur: 6, text: "Voici le deuxième morceau : « Je les ai confiés moi-même aux griots… » Quelqu'un a donc écrit cette page. Mais qui ?" },
     { from: [-30, 30, 40], to: [20, 34, 40], look: [0, 0, 0], dur: 6, speaker: 'ancien', text: "La musique t'appelle à présent : les Vallées Mandé sont ouvertes." },
   ] },
   'outro-2': { title: 'Fragment de mémoire restauré', shots: [
     { from: [6, 5, 8], to: [0, 24, 36], look: [0, 2, -4], dur: 6, text: "Le balafon, les masques et la danse t'ont révélé une part de la mémoire mandé. Le troisième fragment est restauré." },
+    { from: [0, 24, 36], to: [0, 18, 28], look: [0, 2, 0], dur: 6, text: "Troisième morceau : « … car un objet sans son récit devient muet. » L'auteur de la page voulait que quelqu'un écoute." },
     { from: [-30, 34, 40], to: [20, 36, 40], look: [0, 6, -40], dur: 6, speaker: 'ancien', text: "Il reste un territoire : la forêt, au sud-ouest. Les Forêts Krou sont ouvertes." },
   ] },
   'outro-3': { title: 'Les quatre fragments sont réunis', shots: [
     { from: [8, 6, 6], to: [0, 26, 34], look: [0, 2, 0], dur: 6, text: "Les seize objets sont réunis. La mémoire ancestrale est presque reconstituée." },
+    { from: [0, 26, 34], to: [0, 18, 28], look: [0, 2, 0], dur: 6, text: "Dernier morceau : « Celui qui saura écouter saura les raconter. » La page est complète, mais elle n'est pas signée." },
     { from: [-24, 30, 40], to: [24, 34, 40], look: [0, 0, 0], dur: 6, speaker: 'ancien', text: "Reviens au Royaume Akan, jeune initié. À la tombée de la nuit, les sages se réuniront autour du feu pour la cérémonie de transmission." },
   ] },
   ceremony: { title: 'Chapitre final — La cérémonie de transmission', note: 'Scène de fiction : elle ne reproduit aucun rituel réel.', shots: [
     { from: [0, 24, 52], to: [14, 9, 38], look: [0, 1.5, 26], dur: 6, text: "La nuit est tombée sur le Royaume Akan. Autour du feu, les douze sages se sont réunis." },
     { from: 'circle:0', to: 'circle:1', look: [0, 1.6, 26], dur: 7, text: "Chacun des seize objets porte une part de la mémoire d'une communauté : un savoir-faire, une parole, un art." },
-    { from: 'mentor:front', to: 'mentor:close', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Une mémoire ne se garde pas enfermée dans un coffre : elle se transmet, de bouche à oreille, de main en main." },
-    { from: 'player:front', to: 'player:close', look: 'player:head', dur: 6, speaker: 'ancien', text: "Tu n'es plus un simple initié. Tu es devenu un passeur de mémoire : à ton tour de raconter ce que tu as appris." },
+    { from: 'mentor:front', to: 'mentor:close', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Tu as reconnu l'écriture de la page ? C'est la mienne. J'ai confié les objets aux griots, car une mémoire enfermée dans un coffre finit par se taire." },
+    { from: 'player:front', to: 'player:close', look: 'player:head', dur: 6, speaker: 'ancien', text: "Tu n'es plus un simple initié. Tu as écouté, tissé, peint et joué : tu es devenu un passeur de mémoire. À ton tour de raconter." },
     { from: [0, 6, 34], to: [0, 30, 60], look: [0, 3, 26], dur: 7, text: "Fin du récit. Merci d'avoir voyagé avec les Griots." },
   ] },
 };
