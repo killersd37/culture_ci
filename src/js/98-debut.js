@@ -20,7 +20,7 @@ const TXT = {
     pas: ['Avance vers le « ! »', 'Suis le chemin doré', 'Écoute le griot', 'Prends l’objet révélé'],
     quoi: [IS_TOUCH ? 'Pose ton pouce sur le joystick, en bas à gauche.' : 'Utilise Z Q S D ou les flèches.', 'Il mène à Nanan Kouassi Yao, le premier griot.', IS_TOUCH ? 'Touche la main orange.' : 'Appuie sur E.', 'Suis de nouveau le chemin doré.'],
     prendre: IS_TOUCH ? 'Touche la main orange pour le prendre.' : 'Appuie sur E pour le prendre.', titrePas: n => `Premiers pas · ${n}/4`,
-    bravo: '<b>Bravo, premier objet trouvé !</b><br><small>Continue ainsi : suis le « ! » doré vers le prochain griot.</small>',
+    bravo: '<b>Bravo, premier objet trouvé !</b><br><small>Maintenant, suis le trait doré sur la petite carte, en haut à droite.</small>',
   },
   en: {
     titre: 'Your mission', but: 'Gather the 16 objects of Ivorian memory',
@@ -31,7 +31,7 @@ const TXT = {
     pas: ['Walk towards the “!”', 'Follow the golden path', 'Listen to the griot', 'Take the revealed object'],
     quoi: [IS_TOUCH ? 'Put your thumb on the joystick, bottom left.' : 'Use W A S D or the arrows.', 'It leads to Nanan Kouassi Yao, the first griot.', IS_TOUCH ? 'Tap the orange hand.' : 'Press E.', 'Follow the golden path again.'],
     prendre: IS_TOUCH ? 'Tap the orange hand to take it.' : 'Press E to take it.', titrePas: n => `First steps · ${n}/4`,
-    bravo: '<b>Well done, first object found!</b><br><small>Keep going: follow the golden “!” to the next griot.</small>',
+    bravo: '<b>Well done, first object found!</b><br><small>From now on, follow the golden line on the small map, top right.</small>',
   },
 };
 const tx = g => TXT[g.state.settings.lang === 'en' ? 'en' : 'fr'];
@@ -60,6 +60,12 @@ export function itineraire(world, a, b) {
   const res = [pts[0]]; let i = 0; while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !droit(pts[i], pts[j])) j--; res.push(pts[j]); i = j; }
   res.push({ x: b.x, z: b.z }); return res; // jusqu'au lieu lui-même, à portée d'interaction
 }
+/** Dernier itinéraire gardé en mémoire : chemin au sol et petite carte partagent le même calcul */
+let dernier = null;
+export function trajet(world, p, but) {
+  const d = dernier; if (d && d.world === world && Math.hypot(d.x - but.x, d.z - but.z) < 0.1 && Math.hypot(p.x - d.ox, p.z - d.oz) <= 1.2) return d.pts;
+  dernier = { world, x: but.x, z: but.z, ox: p.x, oz: p.z, pts: itineraire(world, p, but) }; return dernier.pts;
+}
 export class CheminDore {
   constructor(scene) {
     const s = new THREE.Shape(); s.moveTo(0, 0.42); s.lineTo(0.46, -0.1); s.lineTo(0.46, -0.42); s.lineTo(0, 0.08); s.lineTo(-0.46, -0.42); s.lineTo(-0.46, -0.1); s.closePath();
@@ -67,11 +73,10 @@ export class CheminDore {
     this.m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.92, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), NB);
     this.m.frustumCulled = false; this.m.visible = false; this.m.renderOrder = 2; scene.add(this.m); this.t = 0; this.o = new THREE.Object3D(); this.o.rotation.order = 'YXZ'; this.pts = null;
   }
-  cacher() { this.m.visible = false; this.but = null; }
+  cacher() { this.m.visible = false; }
   suivre(dt, world, p, but) {
     this.t += dt;
-    if (this.but !== but || this.world !== world || Math.hypot(p.x - this.ox, p.z - this.oz) > 1.2) { this.but = but; this.world = world; this.ox = p.x; this.oz = p.z; this.pts = itineraire(world, p, but); }
-    const L = this.pts; if (!L || L.length < 2) { this.m.visible = false; return; }
+    const L = this.pts = trajet(world, p, but); if (!L || L.length < 2) { this.m.visible = false; return; }
     let n = 0, reste = 1.6 + PAS * ((this.t * 0.7) % 1), fini = false; // les chevrons avancent vers le but
     for (let i = 0; i < L.length - 1 && !fini; i++) {
       const a = L[i], b = L[i + 1], d = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / (d || 1), uz = (b.z - a.z) / (d || 1);
@@ -113,7 +118,7 @@ Object.assign(Game.prototype, {
       if (this.mode === 'play' && !this.busy && !pres && e.n !== 2) this.chemin.suivre(dt, this.world, this.player.pos, e.rec.pos); else this.chemin.cacher();
     }
     if (!oui) B.remove('pas-main');
-    if (this.bravo && this.mode === 'play' && !this.busy && !this.ui.overlays.length) { this.bravo = false; this.ui.toast(tx(this).bravo, true, 7000); }
+    if (this.bravo && this.mode === 'play' && !this.busy && !this.ui.overlays.length) { this.bravo = false; this.ui.toast(tx(this).bravo, true, 7000); const c = $('.minimap').classList; c.add('regarde'); setTimeout(() => c.remove('regarde'), 7000); }
   },
   montrerMission(premiere) {
     const T = tx(this), S = this.state, w = this.world, court = this.pas ? T.pas[this.pas.n] : $('#mission-text').textContent;

@@ -6,7 +6,7 @@ import { $, FX, clamp, esc, makeGriot } from './20-core.js';
 import { Narrator } from './40-systems.js';
 import { UI } from './90-game.js';
 import { Game } from './92-game.js';
-import { CheminDore, itineraire } from './98-debut.js';
+import { CheminDore, trajet, itineraire } from './98-debut.js';
 /* =====================================================================
    SUITE DE LA PARTIE — garder le joueur curieux après les premiers pas.
    1. Chargement : une information des fiches pendant l'attente.
@@ -115,8 +115,13 @@ Object.assign(Game.prototype, {
     if (oui && !t?.pos) { this.audio.play('deny'); return this.ui.toast(t?.worldName ? `→ ${esc(t.worldName)}` : esc(X.cheminRien)); }
     this.guide = oui; this.butChemin = null; this.ui.toast(esc(oui ? X.cheminOui : X.cheminNon));
   },
-  /** Allumé d'office dans le premier monde, puis au choix du joueur */
-  cheminActif() { return this.guide ?? (this.world && !this.world.isMuseum && this.world.def.index === 0 && this.state.collected.size < 4); },
+  /** Au sol : seulement si le joueur le demande. Après les premiers pas, c'est la petite carte qui guide */
+  cheminActif() { return !!this.guide; },
+  /** Destination et trajet pour la petite carte et le plan du village */
+  trajetCarte() {
+    const w = this.world; if (!w || w.isMuseum || !this.player) return null; const t = this.lieuSuivant()?.pos; if (!t) return null;
+    const p = this.player.pos; return { x: t.x, z: t.z, pts: Math.hypot(t.x - p.x, t.z - p.z) < 2.9 ? null : trajet(w, p, t) };
+  },
   majChemin(dt) {
     const oui = this.cheminActif() && !this.debutant(), b = $('#hud-chemin'); if (b.classList.contains('on') !== !!oui) { b.classList.toggle('on', !!oui); b.setAttribute('aria-pressed', !!oui); }
     this.trace ||= new CheminDore(this.engine.scene);

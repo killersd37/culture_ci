@@ -118,6 +118,9 @@ const CI_REGIONS = {
   krou: { pts: '55,200 120,252 185,250 232,292 240,350 180,360 120,375 75,385 70,340 50,300 35,250', lab: [140, 318], col: '#2f7a3a' },
 };
 
+/** Trajet doré bordé de brun, puis destination : communs à la petite carte et au plan du village */
+function traceTrajet(g, P, l) { if (P.length < 2) return; g.save(); g.lineCap = g.lineJoin = 'round'; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.strokeStyle = '#3a1d06'; g.lineWidth = l + 7; g.stroke(); g.strokeStyle = '#ffd34d'; g.lineWidth = l; g.stroke(); g.restore(); }
+function traceBut(g, x, y, r) { for (const [k, c] of [[1.25, '#3a1d06'], [1, '#fff'], [0.72, '#d8401f'], [0.28, '#fff']]) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r * k, 0, 7); g.fill(); } }
 export class UI {
   constructor(game) {
     this.g = game; this.overlays = []; this.typing = null; this.iconCache = {}; this.invSel = null; this.mapTab = 'country';
@@ -206,12 +209,16 @@ export class UI {
     g.drawImage(world.mapCanvas, -(player.pos.x + 60) * world.mapScale, -(player.pos.z + 60) * world.mapScale);
     g.restore();
     const toScreen = (x, z) => { const dx = x - player.pos.x, dz = z - player.pos.z, cs = Math.cos(yaw), sn = Math.sin(yaw); const rx = dx * cs - dz * sn, rz = dx * sn + dz * cs; let px = rx * sc, pz = rz * sc; const d = Math.hypot(px, pz), edge = false; if (d > R - 14) { px *= (R - 14) / d; pz *= (R - 14) / d; return [R + px, R + pz, true]; } return [R + px, R + pz, edge]; };
-    for (const gr of world.griots) { if (this.S.heard.has(gr.id)) continue; const [x, y, e] = toScreen(gr.pos.x, gr.pos.z); g.fillStyle = '#3a1d06'; g.beginPath(); g.arc(x, y, e ? 9 : 11, 0, 7); g.fill(); g.fillStyle = '#f5c760'; g.beginPath(); g.arc(x, y, e ? 7 : 9, 0, 7); g.fill(); g.fillStyle = '#3a1d06'; g.font = 'bold 15px Nunito'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', x, y + 1); }
-    for (const o of world.objects) { if (o.status !== 'unlocked') continue; const [x, y, e] = toScreen(o.pos.x, o.pos.z); g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = '#fff3b0'; g.strokeStyle = '#8a4a0c'; g.lineWidth = 3; const s = e ? 7 : 9; g.fillRect(-s, -s, s * 2, s * 2); g.strokeRect(-s, -s, s * 2, s * 2); g.restore(); }
-    const dot = (x0, z0, col, ch) => { const [x, y, e] = toScreen(x0, z0); g.fillStyle = '#1e1610'; g.beginPath(); g.arc(x, y, e ? 8 : 10, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, e ? 6 : 8, 0, 7); g.fill(); if (ch) { g.fillStyle = '#1e1610'; g.font = 'bold 13px Nunito'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, x, y + 1); } };
+    // GPS : trajet et destination ; les autres repères n'apparaissent qu'à portée, jamais au bord
+    const but = this.g.trajetCarte?.(), estBut = q => but && Math.hypot(q.x - but.x, q.z - but.z) < 0.5;
+    if (but?.pts) traceTrajet(g, but.pts.map((q, i) => { const dx = (i ? q.x : player.pos.x) - player.pos.x, dz = (i ? q.z : player.pos.z) - player.pos.z, cs = Math.cos(yaw), sn = Math.sin(yaw); return [R + (dx * cs - dz * sn) * sc, R + (dx * sn + dz * cs) * sc]; }), 11);
+    for (const gr of world.griots) { if (this.S.heard.has(gr.id)) continue; const [x, y, e] = toScreen(gr.pos.x, gr.pos.z); if (e || estBut(gr.pos)) continue; g.fillStyle = '#3a1d06'; g.beginPath(); g.arc(x, y, e ? 9 : 11, 0, 7); g.fill(); g.fillStyle = '#f5c760'; g.beginPath(); g.arc(x, y, e ? 7 : 9, 0, 7); g.fill(); g.fillStyle = '#3a1d06'; g.font = 'bold 15px Nunito'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', x, y + 1); }
+    for (const o of world.objects) { if (o.status !== 'unlocked') continue; const [x, y, e] = toScreen(o.pos.x, o.pos.z); if (e || estBut(o.pos)) continue; g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = '#fff3b0'; g.strokeStyle = '#8a4a0c'; g.lineWidth = 3; const s = e ? 7 : 9; g.fillRect(-s, -s, s * 2, s * 2); g.strokeRect(-s, -s, s * 2, s * 2); g.restore(); }
+    const dot = (x0, z0, col, ch) => { const [x, y, e] = toScreen(x0, z0); if (e || estBut({ x: x0, z: z0 })) return; g.fillStyle = '#1e1610'; g.beginPath(); g.arc(x, y, e ? 8 : 10, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(x, y, e ? 6 : 8, 0, 7); g.fill(); if (ch) { g.fillStyle = '#1e1610'; g.font = 'bold 13px Nunito'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, x, y + 1); } };
     for (const n of world.npcs || []) if (n.marker.visible) dot(n.pos.x, n.pos.z, n.markKind === 'turnin' ? '#9fe07a' : '#bfe3ff', n.markKind === 'turnin' ? '?' : '!');
     for (const it of world.items || []) if (it.active) dot(it.pos.x, it.pos.z, '#ff9ad0', '●');
     for (const st of world.stations || []) dot(st.pos.x, st.pos.z, '#7fd0ff', '★');
+    if (but) { const [x, y] = toScreen(but.x, but.z), m = Math.hypot(x - R, y - R), k = Math.min(1, (R - 26) / (m || 1)); traceBut(g, R + (x - R) * k, R + (y - R) * k, 17); }
     g.save(); g.translate(R, R); g.rotate(Math.PI - player.facing + yaw); g.fillStyle = '#fff'; g.strokeStyle = '#b84a27'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -13); g.lineTo(9, 10); g.lineTo(0, 5); g.lineTo(-9, 10); g.closePath(); g.fill(); g.stroke(); g.restore();
     const n = $('#mm-north'), rr = c.clientWidth / 2 - 12; n.style.transform = `translate(${Math.sin(yaw) * rr}px, ${-Math.cos(yaw) * rr}px)`;
   }
@@ -285,9 +292,11 @@ export class UI {
     const label = (x, y, txt) => { g.lineWidth = 5; g.strokeStyle = 'rgba(30,22,16,.9)'; g.strokeText(txt, x, y); g.fillStyle = '#fff3c4'; g.fillText(txt, x, y); };
     for (const o of w.objects) { const x = X(o.pos.x), y = Z(o.pos.z); g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = o.status === 'collected' ? '#3fae4a' : o.status === 'unlocked' ? '#f5c760' : '#8a8070'; g.strokeStyle = '#2a1406'; g.lineWidth = 3; g.fillRect(-10, -10, 20, 20); g.strokeRect(-10, -10, 20, 20); g.restore(); label(x, y + 32, o.status === 'locked' ? '?' : o.def.name); }
     for (const gr of w.griots) { const x = X(gr.pos.x), y = Z(gr.pos.z), heard = this.S.heard.has(gr.id); g.fillStyle = '#2a1406'; g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); g.fillStyle = heard ? '#c9b48a' : '#f5c760'; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill(); g.fillStyle = '#2a1406'; g.fillText(heard ? '✓' : '!', x, y + 7); label(x, y - 22, gr.def.name); }
-    const p = this.g.player.pos; g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(Math.PI - this.g.player.facing); g.fillStyle = '#fff'; g.strokeStyle = '#b84a27'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -18); g.lineTo(13, 14); g.lineTo(0, 7); g.lineTo(-13, 14); g.closePath(); g.fill(); g.stroke(); g.restore();
+    const p = this.g.player.pos, but = this.g.trajetCarte?.(); if (but) { if (but.pts) traceTrajet(g, but.pts.map((q, i) => i ? [X(q.x), Z(q.z)] : [X(p.x), Z(p.z)]), 9); traceBut(g, X(but.x), Z(but.z), 17); }
+    g.save(); g.translate(X(p.x), Z(p.z)); g.rotate(Math.PI - this.g.player.facing); g.fillStyle = '#fff'; g.strokeStyle = '#b84a27'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -18); g.lineTo(13, 14); g.lineTo(0, 7); g.lineTo(-13, 14); g.closePath(); g.fill(); g.stroke(); g.restore();
     const L = this.S.settings.lang === 'en';
-    $('#map-side').insertAdjacentHTML('afterbegin', `<div class="legend"><span><i style="background:#f5c760"></i>${L ? 'Griot to hear' : 'Griot à écouter'}</span><span><i style="background:#f5c760;border-radius:2px"></i>${L ? 'Revealed object' : 'Objet révélé'}</span><span><i style="background:#8a8070;border-radius:2px"></i>${L ? 'Sealed' : 'Scellé'}</span><span><i style="background:#3fae4a;border-radius:2px"></i>${L ? 'Collected' : 'Collecté'}</span></div>`);
+    $('#map-side .legend')?.remove();
+    $('#map-side').insertAdjacentHTML('afterbegin', `<div class="legend"><span><i style="background:#d8401f;border:2px solid #fff"></i>${L ? 'Where to go' : 'Où aller'}</span><span><i style="background:#f5c760"></i>${L ? 'Griot to hear' : 'Griot à écouter'}</span><span><i style="background:#f5c760;border-radius:2px"></i>${L ? 'Revealed object' : 'Objet révélé'}</span><span><i style="background:#8a8070;border-radius:2px"></i>${L ? 'Sealed' : 'Scellé'}</span><span><i style="background:#3fae4a;border-radius:2px"></i>${L ? 'Collected' : 'Collecté'}</span></div>`);
   }
   // ---------- Paramètres ----------
   renderSettings() {
