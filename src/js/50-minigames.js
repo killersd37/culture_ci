@@ -298,7 +298,8 @@ export class WeavingGame {
   }
   drawStrips(cv, strips, target) {
     const g = cv.getContext('2d'); g.fillStyle = '#2a1a0e'; g.fillRect(0, 0, cv.width, cv.height);
-    strips.forEach((st, k) => st.forEach((c, r) => { g.fillStyle = this.need[c].c; g.fillRect(4 + k * 44, 4 + r * 18, 40, 17); g.fillStyle = 'rgba(255,255,255,.12)'; for (let x = 0; x < 40; x += 6) g.fillRect(4 + k * 44 + x, 4 + r * 18, 2, 17); }));
+    const n = this.strips[0].length; // premier rang en bas, comme sur le métier
+    strips.forEach((st, k) => st.forEach((c, r) => { const y = 4 + (n - 1 - r) * 18; g.fillStyle = this.need[c].c; g.fillRect(4 + k * 44, y, 40, 17); g.fillStyle = 'rgba(255,255,255,.12)'; for (let x = 0; x < 40; x += 6) g.fillRect(4 + k * 44 + x, y, 2, 17); }));
     if (!target) return;
   }
   update(dt) {

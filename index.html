@@ -501,6 +501,18 @@ body.cine #hud{display:none!important}
 .wv-colors{display:flex;flex-direction:column;gap:6px}
 #wv-loom{border-radius:8px;border:3px solid #6a4a22}
 .wv-result img{max-width:200px;border:3px solid #6a4a22;border-radius:6px}
+.wv-guide{display:flex;flex-direction:column;align-items:center;gap:10px}.wv-guide h3{margin:0;color:var(--gold-l);font-family:'Lilita One';font-weight:400;font-size:20px;text-align:center}
+.wg-vues{display:flex;gap:26px;align-items:flex-end;justify-content:center}.wg-vues figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:5px}.wg-vues figcaption{font-weight:800;font-size:13px;opacity:.85}
+.wg-dit{margin:0;min-height:44px;display:flex;align-items:center;text-align:center;font-weight:800;font-size:calc(16px * var(--fs))}.wg-dit.oui{color:#b9f0a0}.wg-dit.non{color:#ffc2a8}
+.wg-choix{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}.wg-choix.fils{display:grid;grid-template-columns:repeat(4,1fr)}
+.wg-choix button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:6px 14px;background:#2a1a0e;border:3px solid #6a4a22;border-radius:12px;color:var(--ivory);font:800 calc(15px * var(--fs)) 'Nunito'}
+.wg-choix i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #fff6}.wg-choix .oui{border-color:#7ed957}.wg-choix .non{opacity:.35}.wg-choix .brille{border-color:#fff3b0;box-shadow:0 0 0 4px rgba(255,211,77,.7);animation:brille .9s ease-in-out infinite}
+@keyframes brille{50%{box-shadow:0 0 0 9px rgba(255,211,77,.35)}}
+.wg-fin img{border:3px solid #6a4a22;border-radius:6px}
+@media (max-width:600px){.wg-choix.fils{width:100%;gap:7px}.wg-choix.fils button{flex-direction:column;gap:3px;padding:7px 2px;font-size:calc(13.5px * var(--fs))}.wg-vues canvas{max-height:176px;width:auto}.wg-choix:not(.fils){flex-wrap:nowrap}.wg-choix:not(.fils) button{padding:6px 11px}}
+body:has(#hud.show):has(.wg-fin) #toasts{top:calc(6px + var(--safe-t))}
+@media (max-height:700px) and (orientation:portrait){.wv-guide{gap:6px}.wv-guide h3{font-size:18px}.wg-vues canvas{height:128px}.wv-hud img{width:44px;height:44px}.wg-dit{min-height:40px;font-size:calc(15px * var(--fs))}.wg-aide{min-height:40px;padding:4px 16px}.mg-result.wg-fin{gap:4px}.mg-result.wg-fin h2,.mg-result.wg-fin p{margin:4px 0}.mg-result.wg-fin img{height:84px}.mg-result.wg-fin .mg-actions{margin-top:4px}}
+@media (max-height:520px) and (orientation:landscape){.wv-guide{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto 1fr;column-gap:20px;row-gap:5px;align-items:center;justify-items:center}.wv-guide .wg-vues{grid-row:1/5}.wv-guide h3{font-size:17px}.wg-vues{gap:14px}.wg-vues canvas{height:min(176px,calc(100vh - 165px));width:auto}.wg-dit{min-height:22px}.wg-choix.fils{grid-template-columns:repeat(4,1fr)}.wg-choix button{min-height:42px;padding:3px 10px}.wg-aide{min-height:36px;padding:3px 14px}.mg-result.wg-fin{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:center;text-align:left}.mg-result.wg-fin img{height:150px;grid-row:1/9;grid-column:1}.mg-result.wg-fin>:not(img){grid-column:2}.mg-result.wg-fin h2,.mg-result.wg-fin p{margin:2px 0}.mg-result.wg-fin p{font-size:13.5px}.mg-result.wg-fin .mg-actions{margin-top:4px;justify-content:flex-start}}
 .mg-result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
 .mg-result h2{margin:0;font-family:'Lilita One';font-weight:400;font-size:32px;color:#ffe3a0}
 .mg-badge{font-size:56px}.mg-stars{font-size:34px;color:#f5c760;letter-spacing:4px}

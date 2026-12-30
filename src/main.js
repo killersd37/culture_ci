@@ -20,4 +20,5 @@ import './js/97-atlas.js';
 import './js/98-ecran.js';
 import './js/98-debut.js';
 import './js/98-suite.js';
+import './js/98-savoir.js';
 import './js/99-boot.js';

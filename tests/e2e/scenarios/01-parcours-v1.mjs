@@ -52,7 +52,7 @@ export default async (A) => {
   // collect remaining 3 via interaction
   for (const id of ['kita', 'okyeame', 'dja']) {
     const p = await A.ev(`JSON.stringify(__game.world.objects.find(o=>o.id==='${id}').pos)`); const { x, z } = JSON.parse(p);
-    await tp(x + 1.6, z + 0.8); await A.sleep(500); await A.ev(`(__game.releves ||= new Set()).add('dja')`); await A.key('KeyE', 'e'); await A.sleep(400); await A.ev(`(()=>{document.querySelector('#defi-rep [data-k="0"]')?.click();document.querySelector('#defi-ok')?.click()})()`); await A.sleep(2300);
+    await tp(x + 1.6, z + 0.8); await A.sleep(500); await A.ev(`['dja','kita'].forEach(k=>(__game.releves ||= new Set()).add(k))`); await A.key('KeyE', 'e'); await A.sleep(400); await A.ev(`(()=>{document.querySelector('#defi-rep [data-k="0"]')?.click();document.querySelector('#defi-ok')?.click()})()`); await A.sleep(2300);
     for (let k = 0; k < 60 && !await A.ev(`__game.ui.top() === 'discovery'`); k++) { await A.sleep(250); await A.ev(`__game.director.active && __game.director.skip()`); }
     await A.ev(`document.querySelector('[data-act=collect]').click()`); await A.sleep(400); for (let k = 0; k < 60 && await A.ev(`!!__game.scene5 || !!__game.ui.top()`); k++) { await A.ev(`__game.ui.top() === 'reward' && __game.ui.closeReward()`); await A.sleep(250); }
   }
