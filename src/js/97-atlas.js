@@ -183,7 +183,7 @@ UI.prototype.renderSettings = function () {
     sel('dayNight', 'Jour et nuit', [['cycle', 'Cycle (aube, jour, coucher de soleil, nuit)'], ['day', 'Toujours le jour'], ['dusk', 'Toujours le coucher de soleil'], ['night', 'Toujours la nuit']]) +
     range('dayLength', 'Durée d’une journée (minutes)', 4, 30, 1) +
     sel('weather', 'Météo', [['auto', 'Variable (automatique)'], ['clair', 'Toujours dégagé'], ['nuageux', 'Toujours nuageux'], ['pluie', 'Toujours la pluie']]) +
-    sw('vibrations', 'Vibrations du téléphone') + sw('skipSeenCine', 'Passer les cinématiques déjà vues') +
+    sw('vibrations', 'Vibrations du téléphone') + sw('compagnon', 'Tam-Tam le cabri t’accompagne') + sw('skipSeenCine', 'Passer les cinématiques déjà vues') +
     `<div class="row"><label>Tenue de l’Initié</label><div class="swatches">${Object.entries(TUNICS).map(([k, c]) => `<button class="swatch ${s.tunic === k ? 'on' : ''}" style="background:${c}" data-act="tunic" data-tunic="${k}" title="${k}"></button>`).join('')}</div></div>`;
   else if (cat === 'audio') pane = `<h3>Audio</h3>` + range('master', 'Volume général') + sw('musicOn', 'Musique') + range('music', 'Volume de la musique') + range('sfx', 'Effets sonores') +
     `<div class="row"><label id="bal-lbl">${this.t(s.balafonOn ? 'balafonOn' : 'balafonOff')}</label><button class="switch ${s.balafonOn ? 'on' : ''}" data-act="toggle-balafon"></button></div>` + range('balafon', 'Son du balafon') +

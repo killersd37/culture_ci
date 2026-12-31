@@ -1,0 +1,88 @@
+{
+ "note": "Fiction : compagnon, liens entre griots, paroles gardées et grands moments sont inventés pour le jeu. Fichier partagé avec le jeu PC/Android (jeu-natif/outils/exporter_vie.py).",
+ "compagnon": {
+  "nom": "Tam-Tam",
+  "arrivee": ["Un cabri te suit ! Il s'appelle Tam-Tam. Approche-toi et caresse-le : il te montrera le chemin.", "A little goat is following you! Its name is Tam-Tam. Come close and stroke it: it will show you the way."],
+  "invite": ["Caresser Tam-Tam", "Stroke Tam-Tam"],
+  "guide": ["Tam-Tam dresse les oreilles et part devant. Suis-le !", "Tam-Tam pricks up its ears and trots ahead. Follow it!"],
+  "calme": ["Tam-Tam frotte sa tête contre ta main, tout content.", "Tam-Tam rubs its head against your hand, very happy."],
+  "reglage": ["Tam-Tam le cabri t'accompagne", "Tam-Tam the little goat follows you"]
+ },
+ "liens": [
+  {"de": "nanan", "a": "amenan", "mot": ["Encore une chose. Si tu vois Mère Amenan, dis-lui que je n'ai pas oublié nos courses d'enfants : c'est elle qui courait le plus vite.", "One more thing. If you see Mother Amenan, tell her I have not forgotten our childhood races: she was the fastest runner."], "reponse": ["Il a dit ça ? Ha ! Il me l'a caché pendant quarante ans. Merci, jeune initié : ma journée est plus belle.", "He said that? Ha! He hid it from me for forty years. Thank you, young initiate: my day is brighter."]},
+  {"de": "amenan", "a": "kouadio", "mot": ["Et rappelle à Kouadio qu'il me doit une visite. Il parle pour tout le monde, mais il oublie de dire bonjour !", "And remind Kouadio that he owes me a visit. He speaks for everyone, yet he forgets to say hello!"], "reponse": ["Aïe… elle a raison. Un porte-parole qui oublie de saluer, quelle honte ! J'irai ce soir.", "Ouch… she is right. A spokesman who forgets his greetings, what a shame! I will go tonight."]},
+  {"de": "kouadio", "a": "silue", "mot": ["Au nord, tu verras le Vieux Silué. Dis-lui que j'ai enfin appris à me taire. Il ne te croira pas.", "In the north you will meet Old Silué. Tell him I have finally learned to keep quiet. He will not believe you."], "reponse": ["Kouadio, se taire ? Hm. Dis-lui que j'ai ri. Une seule fois, mais j'ai ri.", "Kouadio, keep quiet? Hm. Tell him I laughed. Only once, but I laughed."]},
+  {"de": "silue", "a": "sie", "mot": ["Maître Sié m'a offert une toile, un jour de pluie. Dis-lui qu'elle est toujours au sec, chez moi.", "Master Sié gave me a painted cloth one rainy day. Tell him it is still dry, in my house."], "reponse": ["Il l'a gardée ? Je croyais qu'il ne l'aimait pas : il n'avait rien dit ! Avec Silué, il faut écouter les silences.", "He kept it? I thought he disliked it: he said nothing! With Silué, you must listen to the silences."]},
+  {"de": "sie", "a": "yeo", "mot": ["Dis à Yéo Kolo que je cherche toujours la couleur de son bois. Je l'ai ratée cent fois !", "Tell Yéo Kolo I am still looking for the colour of his wood. I have missed it a hundred times!"], "reponse": ["Cent fois ? Hm. Qu'il vienne s'asseoir ici. La couleur change avec l'heure.", "A hundred times? Hm. Let him come and sit here. The colour changes with the hour."]},
+  {"de": "yeo", "a": "diabate", "mot": ["À l'ouest, il y a un musicien, Diabaté. Un jour, il m'a chanté toute une route. Dis-lui… merci. C'est tout.", "In the west there is a musician, Diabaté. One day he sang me a whole road. Tell him… thank you. That is all."], "reponse": ["« Merci », de la part de Yéo ? Mais c'est un discours entier ! Cette route, je la chante encore.", "“Thank you”, from Yéo? Why, that is a whole speech! I still sing that road."]},
+  {"de": "diabate", "a": "gueu", "mot": ["Passe le bonjour au Vieux Gueu, vers la montagne. Dis-lui que ma porte et mon balafon sont ouverts.", "Say hello to Old Gueu, up by the mountain. Tell him my door and my balafon are open."], "reponse": ["Diabaté et ses portes ouvertes… Je descendrai. La montagne peut se garder seule une journée.", "Diabaté and his open doors… I will come down. The mountain can look after itself for a day."]},
+  {"de": "gueu", "a": "tralou", "mot": ["Si tu croises Mère Tra Lou, dis-lui que son rire est monté jusqu'ici. Il m'a tenu compagnie.", "If you meet Mother Tra Lou, tell her that her laughter climbed all the way here. It kept me company."], "reponse": ["Jusqu'à la montagne ? Alors je rirai plus fort, pour qu'il ne s'ennuie pas !", "All the way to the mountain? Then I will laugh louder, so he never gets bored!"]},
+  {"de": "tralou", "a": "gnahore", "mot": ["Dans la forêt vit Mère Gnahoré. Un long voyage, un seul parapluie pour nous deux ! Dis-lui que je l'ai encore.", "In the forest lives Mother Gnahoré. One long journey, one umbrella for the two of us! Tell her I still have it."], "reponse": ["Ce parapluie ! Il y avait plus de trous que de toile. Nous sommes arrivées trempées, et amies.", "That umbrella! It had more holes than cloth. We arrived soaked, and friends."]},
+  {"de": "gnahore", "a": "glao", "mot": ["Dis à Glao qu'il me fait peur seulement de loin. De près, il partage toujours son repas.", "Tell Glao he only frightens me from afar. Up close, he always shares his meal."], "reponse": ["Chut ! Ne le répète pas, j'ai une réputation. Mais dis-lui qu'il y a toujours une place pour elle.", "Hush! Do not repeat that, I have a reputation. But tell her there is always a place for her."]},
+  {"de": "glao", "a": "zadi", "mot": ["Zadi joue trop tôt le matin. Dis-lui de continuer : sans lui, je ne me lèverais pas.", "Zadi plays too early in the morning. Tell him to go on: without him I would never get up."], "reponse": ["Tok-tok ! Je le savais ! Demain, je jouerai encore plus tôt, rien que pour lui.", "Tok-tok! I knew it! Tomorrow I will play even earlier, just for him."]},
+  {"de": "zadi", "a": "nanan", "mot": ["Un dernier mot, pour Nanan, là où ton voyage a commencé : dis-lui que la parole a fait tout le tour.", "One last message, for Nanan, where your journey began: tell him the word has gone full circle."], "reponse": ["Douze voix, et la parole revient à la première. Tu as tendu un fil entre nous tous. Voilà ce que fait un griot.", "Twelve voices, and the word returns to the first. You have stretched a thread between us all. That is what a griot does."]}
+ ],
+ "liensTextes": {
+  "porter": ["Transmettre les mots de %s", "Pass on the words of %s"],
+  "accueil": ["Je vois que tu as quelque chose à me dire, jeune initié.", "I see you have something to tell me, young initiate."],
+  "confie": ["Un mot à porter à %s", "A message for %s"],
+  "porte": ["Mots portés : %d sur %d", "Messages delivered: %d of %d"],
+  "titre": ["Les mots des griots", "The griots' messages"],
+  "aide": ["Les griots se connaissent. Porte leurs mots de l'un à l'autre.", "The griots know one another. Carry their words from one to the next."],
+  "note": ["Amitiés inventées pour le jeu.", "Friendships invented for the game."],
+  "attente": ["De %s, pour %s", "From %s, to %s"]
+ },
+ "question": ["Avant que tu reprennes la route, dis-nous : que garderas-tu de notre village ?", "Before you take to the road again, tell us: what will you keep of our village?"],
+ "gardes": {
+  "akan": [
+   {"id": "accueil", "label": ["L'accueil, avant toute chose", "The welcome, before anything else"], "reponse": ["Alors ta porte ne sera jamais vide. Va, et accueille à ton tour.", "Then your door will never be empty. Go, and welcome others in turn."], "fin": ["l'accueil", "the welcome"]},
+   {"id": "parole", "label": ["La parole bien choisie", "The well-chosen word"], "reponse": ["Choisis tes mots comme on choisit un fruit : ni trop vert, ni trop tard.", "Choose your words as you choose a fruit: not too green, not too late."], "fin": ["la parole bien choisie", "the well-chosen word"]},
+   {"id": "patience", "label": ["La patience des tisserands", "The patience of the weavers"], "reponse": ["Fil après fil… Tu iras loin, même si tu vas lentement.", "Thread after thread… You will go far, even if you go slowly."], "fin": ["la patience des tisserands", "the patience of the weavers"]}],
+  "gour": [
+   {"id": "silence", "label": ["Le silence, qui enseigne aussi", "Silence, which also teaches"], "reponse": ["… Voilà. Tu as déjà compris.", "… There. You have already understood."], "fin": ["le silence qui enseigne", "the silence that teaches"]},
+   {"id": "trait", "label": ["Le trait sûr des peintres", "The steady line of the painters"], "reponse": ["Alors ne tremble pas. Et si tu trembles, fais-en une plume d'oiseau !", "Then do not tremble. And if you do, turn it into a bird's feather!"], "fin": ["le trait sûr des peintres", "the steady line of the painters"]},
+   {"id": "temps", "label": ["Le temps qu'il faut pour bien faire", "The time it takes to do things well"], "reponse": ["Le bois attend, le mil attend. Prends ton temps, toi aussi.", "Wood waits, millet waits. Take your time too."], "fin": ["le temps de bien faire", "the time to do things well"]}],
+  "mande": [
+   {"id": "musique", "label": ["La musique, qui relie les gens", "Music, which brings people together"], "reponse": ["Alors tu ne marcheras jamais seul : il suffit de fredonner.", "Then you will never walk alone: you need only hum."], "fin": ["la musique qui relie", "the music that brings people together"]},
+   {"id": "respect", "label": ["Le respect de ce qui ne se dit pas", "Respect for what is not told"], "reponse": ["Tu n'as pas tout demandé, et c'est pour cela qu'on t'a parlé.", "You did not ask for everything, and that is why we spoke to you."], "fin": ["le respect de ce qui ne se dit pas", "respect for what is not told"]},
+   {"id": "rire", "label": ["Le rire et la danse", "Laughter and dance"], "reponse": ["Ha ! Le meilleur des bagages : il ne pèse rien.", "Ha! The best of luggage: it weighs nothing."], "fin": ["le rire et la danse", "laughter and dance"]}],
+  "krou": [
+   {"id": "force", "label": ["La force qui protège", "The strength that protects"], "reponse": ["Alors sois grand pour les petits, et petit devant la forêt.", "Then be tall for the little ones, and small before the forest."], "fin": ["la force qui protège", "the strength that protects"]},
+   {"id": "foret", "label": ["La forêt, qui donne sans bruit", "The forest, which gives without a sound"], "reponse": ["Prends peu, remercie beaucoup, et elle te reconnaîtra.", "Take little, give many thanks, and it will know you."], "fin": ["la forêt qui donne sans bruit", "the forest that gives without a sound"]},
+   {"id": "nouvelle", "label": ["Le tambour, qui porte les nouvelles", "The drum, which carries the news"], "reponse": ["Alors nous saurons toujours où tu es. Tok-tok !", "Then we will always know where you are. Tok-tok!"], "fin": ["le tambour qui porte les nouvelles", "the drum that carries the news"]}]
+ },
+ "rumeur": {
+  "texte": ["Les nouvelles vont vite : on dit que tu gardes de ton voyage %s. C'est un beau bagage.", "News travels fast: they say that from your journey you keep %s. That is fine luggage."],
+  "qui": {"akan": ["gour-passante", "gour-gardien"], "gour": ["mande-passant", "mande-cause1"], "mande": ["krou-cause1", "krou-chasseur"], "krou": ["akan-cause1", "akan-marchande"]}
+ },
+ "finale": [
+  {"mondes": ["akan", "gour"], "texte": ["Du Royaume Akan, tu gardes %s. Des Terres Gour, %s.", "From the Akan Kingdom you keep %s. From the Gour Lands, %s."]},
+  {"mondes": ["mande", "krou"], "texte": ["Des Vallées Mandé, %s. Des Forêts Krou, %s. Personne d'autre ne racontera ce voyage comme toi.", "From the Mandé Valleys, %s. From the Krou Forests, %s. No one else will tell this journey as you do."]}
+ ],
+ "finaleLiens": ["Et regarde-les, autour du feu : tu as porté leurs mots, et les voilà qui rient ensemble.", "And look at them around the fire: you carried their words, and now they laugh together."],
+ "moments": {
+  "akan": {"heure": 0.735, "sorte": "oiseaux", "titre": ["Le ciel d'or", "The golden sky"], "textes": ["Le soir tombe sur le royaume. Soudain, des centaines d'ailes passent au-dessus du palais…", "Tout le monde s'arrête et lève la tête. Même le marché se tait un instant."], "en": ["Evening falls on the kingdom. Suddenly, hundreds of wings sweep over the palace…", "Everyone stops and looks up. Even the market falls silent for a moment."], "plans": [{"from": [6, 5, 30], "to": [2, 7, 24], "look": [0, 9, -24], "lookTo": [0, 14, -24]}, {"from": [2, 7, 24], "to": [-6, 10, 20], "look": [0, 14, -24], "lookTo": [-10, 17, -20]}]},
+  "gour": {"heure": 0.70, "sorte": "feuilles", "titre": ["Le grand vent", "The great wind"], "textes": ["Le vent se lève sur la savane. Il ramasse la poussière dorée et la fait danser entre les greniers.", "Puis il repart vers le sud, et les feuilles retombent une à une."], "en": ["The wind rises over the savanna. It gathers the golden dust and makes it dance between the granaries.", "Then it heads south, and the leaves fall back one by one."], "plans": [{"from": [16, 7, 34], "to": [8, 6, 30], "look": [-6, 3, 4]}, {"from": [8, 6, 30], "to": [-4, 9, 32], "look": [-6, 3, 4], "lookTo": [0, 5, 0]}]},
+  "mande": {"heure": 0.285, "sorte": "brume", "titre": ["La brume se lève", "The mist lifts"], "textes": ["Au petit matin, la vallée a disparu : il ne reste qu'une mer blanche.", "Le soleil passe la montagne. Une case, un arbre, une autre case… Le village revient au monde."], "en": ["At dawn the valley has vanished: only a white sea remains.", "The sun clears the mountain. A house, a tree, another house… The village returns to the world."], "plans": [{"from": [14, 11, 34], "to": [8, 12, 32], "look": [0, 3, -4]}, {"from": [8, 12, 32], "to": [-6, 14, 32], "look": [0, 3, -4], "lookTo": [0, 5, -14]}]},
+  "krou": {"heure": 0.92, "sorte": "lucioles", "titre": ["La nuit des lucioles", "The night of the fireflies"], "textes": ["La nuit est tombée sur la clairière. Une lueur s'allume dans l'herbe, puis dix, puis mille.", "On dirait que les étoiles sont descendues écouter la forêt."], "en": ["Night has fallen on the clearing. One light glows in the grass, then ten, then a thousand.", "It is as if the stars had come down to listen to the forest."], "plans": [{"from": [14, 3.4, 11], "to": [10, 3, 9], "look": [-1, 1.6, 3]}, {"from": [10, 3, 9], "to": [11, 5.5, 10], "look": [-1, 1.6, 3], "lookTo": [-1, 3, 2]}]}
+ },
+ "bilan": {
+  "titre": ["Chapitre accompli", "Chapter complete"],
+  "suite": ["Au prochain chapitre", "In the next chapter"],
+  "fete": ["Le village t'attend près du feu pour fêter ça. Rien ne presse.", "The village is waiting by the fire to celebrate. There is no hurry."],
+  "rester": ["Rejoindre la fête", "Join the celebration"],
+  "partir": ["Reprendre la route", "Take to the road"],
+  "questions": {
+   "akan": ["Pourquoi une statue doit-elle frapper la terre ?", "Why must a statue strike the earth?"],
+   "gour": ["Qui danse si vite qu'on ne voit plus ses pas ?", "Who dances so fast that you can no longer see the steps?"],
+   "mande": ["Comment un tambour peut-il appeler quelqu'un par son nom ?", "How can a drum call someone by name?"],
+   "krou": ["Qui a écrit la page déchirée ?", "Who wrote the torn page?"]
+  }
+ },
+ "traces": {
+  "gour-a1": {"npc": "gour-peintre", "tortue": "toile", "oiseau": "toile"},
+  "mande-a1": {"npc": "mande-enfant1", "palais": "parasol", "greniers": "grenier"},
+  "krou-a1": {"npc": "krou-enfant1", "cuisine": "marmite", "jeu": "panier"}
+ },
+ "fete": {"danser": ["Danser avec tout le village", "Dance with the whole village"]}
+}

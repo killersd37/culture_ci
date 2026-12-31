@@ -33,6 +33,7 @@ export default async function (t) {
   // orfèvre : offre de mission
   await ev("(()=>{const n=__game.world.npcs.find(n=>n.id==='akan-orfevre');__game.player.spawn(__game.world,n.pos.x+1.2,n.pos.z+0.6,-1.5);})()"); await sleep(800);
   console.log('near', await ev("__game.near && __game.near.kind+':'+__game.near.id"), 'marker', await ev("__game.world.npcs.find(n=>n.id==='akan-orfevre').markKind"));
+  await ev("__game.dlg && __game.closeDialog()"); await sleep(300); // le griot confie encore un mot à porter
   await ev("__game.interact(__game.world.npcs.find(n=>n.id==='akan-orfevre'))"); await sleep(1200); await ev("__game.ui.finishTyping()");
   console.log('orfevre choices', await ev("[...document.querySelectorAll('#dlg-choices button')].map(b=>b.textContent).join(' | ')"));
   await shot('v2b-offer');

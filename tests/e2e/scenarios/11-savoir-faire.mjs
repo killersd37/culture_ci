@@ -25,6 +25,7 @@ export default async function (t) {
   dit('bande tissée', await attendre("!!document.querySelector('.wg-fin')", 12)); await sleep(200); await shot('sf-6-fin'); await partout('fin', '.wg-fin .btn');
   await ev("document.querySelector('.wg-fin .btn').click()"); await calme(); await sleep(500);
   dit('réussite gardée', await ev("__game.state.mgWon('weaving') && !__game.aFaire()")); dit('carte vers le pagne', await ev("(()=>{const o=__game.objectiveTarget(),k=__game.world.objects.find(x=>x.id==='kita');return o&&o.pos===k.pos && /pagne kita/.test(document.querySelector('#mission-text').textContent) || document.querySelector('#mission').innerText})()")); await shot('sf-7-retour');
+  await ev("__game.state.cines.add('moment-akan')"); // le grand moment est essayé dans 17-vie-akan
   await pres('object', 'kita'); await attendre("__game.director.active", 12); await ev("__game.director.active && __game.director.skip()"); dit('pagne découvert', await attendre("__game.ui.top()==='discovery'")); await ev("__game.collect()"); await attendre("!__game.scene5"); await calme(); dit('pagne dans la besace', await ev("__game.state.collected.has('kita')"));
   await pres('station', 'weaving'); await sleep(300); dit('mini-jeu libre ensuite', await ev("!!document.querySelector('[data-act=mg-start]')")); await ev("__game.mg.close()"); await calme();
   // ancienne partie où le tissage est déjà réussi : rien n'est redemandé ; en anglais, l'atelier est traduit

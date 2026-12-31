@@ -51,11 +51,12 @@ class Aventures {
   /** Remet le décor en accord avec la partie */
   maj() {
     const Q = this.g.quests, P = Q.aventure('piste'), k = P ? P.f['pas:piste'] || 0 : 0, S = Q.aventure('suivre'), C = Q.aventure('cache'), V = Q.aventure('veillee'), R = Q.aventure('ramener');
-    const cle = [P?.q.id, k, S?.q.id, C && C.q.id + Object.keys(C.f).length, V?.q.id, R?.q.id].join('|'); if (cle === this.cle) return; this.cle = cle;
+    const cle = [P?.q.id, k, S?.q.id, C && C.q.id + Object.keys(C.f).length, V?.q.id, R?.q.id, this.g.state.quests['akan-a1']?.s, !!this.g.state.quests['akan-a1']?.flags?.['choix:enfants']].join('|'); if (cle === this.cle) return; this.cle = cle;
     this.effacer(); const T = P && TRACES[P.o.v];
     if (T) { const but = this.point(T.points[k]), fin = k === T.points.length - 1; this.piste = { P, T, k, but, fin }; this.repere('piste', but, fin ? T.prendre : T.invite); this.tracer(k ? this.point(T.points[k - 1]) : this.npc(P.q.giver).home, but, T, fin); } else { this.piste = null; this.repere('piste'); }
     if (R && !this.chevre) this.betail(this.g.player.pos.x + 1.6, this.g.player.pos.z + 1); if (R) this.chevre.suivre = true;
-    else if (this.chevre && !(P?.o.v === 'chevre')) { const m = this.npc('akan-cause1').home; this.chevre.suivre = false; this.chevre.maison = this.point([m.x + 3.2, m.z + 2.2]); }
+    else { const F = this.w.def.id === 'akan' && this.g.state.quests['akan-a1'], garde = F?.s === 'done' && F.flags?.['choix:enfants'] ? this.npc('akan-enfant1') : this.npc('akan-cause1'); if (F?.s === 'done' && !this.chevre) this.betail(garde.home.x + 3.2, garde.home.z + 2.2);
+      if (this.chevre && !(P?.o.v === 'chevre')) { const m = garde.home; this.chevre.suivre = false; this.chevre.maison = this.point([m.x + 3.2, m.z + 2.2]); } }
     if (this.guide && !S) { this.guide.r.scene = null; this.guide = null; } if (S && !this.guide) { const r = this.npc(GUIDES[S.o.v].npc); r.scene = 'guide'; r.route = []; this.guide = { r, G: GUIDES[S.o.v], halte: 0, dit: -1 }; }
     const D = C ? CACHES[C.o.v].npcs : []; for (const id of Object.keys(this.cachettes)) if (!D.includes(id) || C.f['vu:' + id]) this.sortir(id); for (const [i, id] of D.entries()) if (!C.f['vu:' + id] && !this.cachettes[id]) this.cacher(id, i);
     if (!C) this.chaleur = ''; const f = this.w.fireSpot; this.repere('veillee', V && f ? new THREE.Vector3(f[0], this.w.h(f[0], f[1]), f[1]) : null, 'Ouvrir la veillée');
@@ -113,13 +114,18 @@ class Aventures {
   }
 
   /* ---------- Veillée : contes inventés autour du feu, sans aucun rite ---------- */
-  async ouvrirVeillee() {
-    const g = this.g, w = this.w, c = g.quests.aventure('veillee'); if (!c || g.busy) return; g.busy = true; g.player.frozen = true; const noir = $('#fade'); noir.classList.add('on'); await new Promise(f => setTimeout(f, ORDRE_NOIR)); if (g.world !== w) return;
+  portrait(d) { return makeNPC(d); }
+  /** Nuit, habitants en demi-cercle autour du feu, joueur face à eux. Faux si le monde a changé entre-temps */
+  async rassembler(hote, invites) {
+    const g = this.g, w = this.w; if (g.busy) return false; g.busy = true; g.player.frozen = true; const noir = $('#fade'); noir.classList.add('on'); await new Promise(f => setTimeout(f, ORDRE_NOIR)); if (g.world !== w) return false;
     if (g.state.settings.dayNight === 'cycle') g.state.timeOfDay = 0.86; g.applyEnv();
-    const [fx, fz] = w.fireSpot, o = this.recs.veillee.pos.clone(), hote = this.npc(c.q.giver), invites = c.q.objectives.filter(x => x.t === 'talk').map(x => x.v), cote = this.coteDegage(o);
+    const [fx, fz] = w.fireSpot, o = new THREE.Vector3(fx, w.h(fx, fz), fz), cote = this.coteDegage(o);
     const L = w.npcs.filter(n => !n.def.mentor && n !== hote && !n.scene).sort((a, b) => (invites.includes(a.id) ? -100 : plat(a.home, o)) - (invites.includes(b.id) ? -100 : plat(b.home, o))).slice(0, g.state.settings.quality === 'low' ? 5 : 7); L.splice(L.length >> 1, 0, hote);
     L.forEach((r, i) => { const a = cote + Math.PI + (i - (L.length - 1) / 2) * Math.PI * 1.05 / L.length, x = fx + Math.sin(a) * 3.7, z = fz + Math.cos(a) * 3.7; r.scene = 'fete'; r.pos.set(x, w.heightAt(x, z), z); r.face = Math.atan2(fx - x, fz - z); r.h.root.rotation.y = r.face; });
-    this.fete = { o, gens: L, danse: false, t: 0 }; g.player.spawn(w, fx + Math.sin(cote) * 2.7, fz + Math.cos(cote) * 2.7, cote + Math.PI); g.rig.yaw = cote; g.rig.targetYaw = null; g.rig.snap(g.player, w); noir.classList.remove('on'); g.busy = false; g.player.frozen = false;
+    this.fete = { o, gens: L, danse: false, t: 0 }; g.player.spawn(w, fx + Math.sin(cote) * 2.7, fz + Math.cos(cote) * 2.7, cote + Math.PI); g.rig.yaw = cote; g.rig.targetYaw = null; g.rig.snap(g.player, w); noir.classList.remove('on'); g.busy = false; g.player.frozen = false; return true;
+  }
+  async ouvrirVeillee() {
+    const g = this.g, c = g.quests.aventure('veillee'); if (!c) return; const hote = this.npc(c.q.giver); if (!await this.rassembler(hote, c.q.objectives.filter(x => x.t === 'talk').map(x => x.v))) return;
     const choix = c.q.choix.map(x => ({ label: x.label, then: () => { c.f['choix:' + x.id] = true; this.conte = true; return [...x.reponse.map(t => ({ t })), { t: 'Et maintenant… tout le monde debout ! On danse !' }]; } }));
     const d = hote.def; g.openConversation(hote, [{ t: c.q.veillee, choices: choix }], { name: d.name, role: `${d.role} · conte inventé`, voice: d.look?.female ? 'npcF' : 'npc', human: makeNPC(d), npc: true, fiction: true });
     g.afterDialog = () => { if (!this.conte) return this.finirFete(); this.conte = false; this.fete.danse = true; g.player.danse = true; g.quests.faire('veillee'); g.audio.play('world'); g.ui.toast('🔥 La fête commence ! Reste danser, ou reprends ta route quand tu veux.', true, 6000); };

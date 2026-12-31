@@ -40,7 +40,7 @@ export function decouper(t, max = 130) {
 export const pages = t => (VOIX.has(TEXTES.get(t)) ? [t] : decouper(t)).map(x => ({ t: x })); // un texte enregistré reste entier
 function questions(g, o, faites = []) {
   const X = T(g), L = [['quoi', o.func], ['ou', o.origin], ['pourquoi', o.imp]].filter(([k]) => !faites.includes(k));
-  return [{ label: X.partir, then: () => null }, ...L.map(([k, texte]) => ({ label: X[k], then: () => { const P = pages(texte), f = [...faites, k]; if (f.length < 3) P.push({ t: X.autre, choices: questions(g, o, f), libre: true }); return P; } }))];
+  return [{ label: X.partir, then: () => g.adieu?.() || null }, ...L.map(([k, texte]) => ({ label: X[k], then: () => { const P = pages(texte), f = [...faites, k]; if (f.length < 3) P.push({ t: X.autre, choices: questions(g, o, f), libre: true }); return P; } }))];
 }
 Game.prototype.openDialog = function (rec) {
   const g = rec.def, premier = !this.state.heard.has(g.id); let P;

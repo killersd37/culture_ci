@@ -25,4 +25,5 @@ import './js/98-savoir.js';
 import './js/98-ateliers.js';
 import './js/98-aventures.js';
 import './js/98-parcours.js';
+import './js/98-vie.js';
 import './js/99-boot.js';

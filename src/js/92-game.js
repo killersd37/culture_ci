@@ -437,13 +437,14 @@ export class Game {
     requestAnimationFrame(() => this.loop());
     const dt = Math.min(this.clock.getDelta(), 0.1);
     try { this.update(dt); } catch (e) { console.error(e); }
+    if (this.finesse) { this.finesse = false; this.engine.applyFinesse(); }
     this.engine.render();
     this.preview.update(dt);
     // résolution dynamique : maintient la fluidité sur appareils modestes
     this.fps.t += dt; this.fps.n++;
     if (this.fps.t > 2) { const f = this.fps.n / this.fps.t; this.fps.t = 0; this.fps.n = 0; this.lastFps = f;
-      if (f < 30 && this.engine.dyn > 0.6) { this.engine.dyn = Math.max(0.6, this.engine.dyn - 0.15); this.engine.applyQuality(); }
-      else if (f > 57 && this.engine.dyn < 1) { this.engine.dyn = Math.min(1, this.engine.dyn + 0.1); this.engine.applyQuality(); } }
+      if (f < 30 && this.engine.dyn > 0.6) { this.engine.dyn = Math.max(0.6, this.engine.dyn - 0.15); this.finesse = true; }
+      else if (f > 57 && this.engine.dyn < 1) { this.engine.dyn = Math.min(1, this.engine.dyn + 0.1); this.finesse = true; } }
   }
   update(dt) {
     const w = this.world, p = this.player; if (!w || !p) return;

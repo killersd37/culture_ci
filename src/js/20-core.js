@@ -13,7 +13,7 @@ import { PersonnageModele } from './22-personnages.js';
 const DEFAULT_SETTINGS = {
   master: 0.85, music: 0.5, sfx: 0.85, balafon: 0.9, balafonOn: true, musicOn: true,
   camSens: 1, quality: defaultQuality(), lang: 'fr', tunic: 'orange', weather: 'auto',
-  voiceOn: true, voiceVol: 0.9, voiceRate: 1, textSize: 'm', dayNight: 'cycle', dayLength: 12, skipSeenCine: false, ecran: 'auto', vibrations: true,
+  voiceOn: true, voiceVol: 0.9, voiceRate: 1, textSize: 'm', dayNight: 'cycle', dayLength: 12, skipSeenCine: false, ecran: 'auto', vibrations: true, compagnon: true,
 };
 const SAVE = { version: 2, slots: 3, settings: 'griots3d.settings', meta: 'griots3d.v2.meta', slot: n => 'griots3d.v2.slot' + n, legacy: 'griots3d.save.v1' };
 const SET_FIELDS = ['collected', 'heard', 'missionNotified', 'visited', 'zones', 'fiches', 'npcTalked', 'items', 'cines', 'answers'];

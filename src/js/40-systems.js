@@ -241,7 +241,7 @@ export class Director {
   }
   /** Lance une cinématique ; renvoie une promesse résolue à la fin (ou au passage) */
   play(id, extras = {}) {
-    const def = CINEMATICS[id] || extras.def; if (!def) return Promise.resolve();
+    const def = extras.def || CINEMATICS[id]; if (!def) return Promise.resolve();
     return new Promise(resolve => {
       this.cur = { id, def, i: -1, t: 0, dur: 0, extras, resolve, speechDone: true };
       this.g.state.cines.add(id);

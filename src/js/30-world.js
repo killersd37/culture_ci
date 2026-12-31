@@ -58,6 +58,8 @@ export class Engine {
     this.renderer.toneMappingExposure = E.exposure || 1;
     this.scene.environmentIntensity = E.envInt ?? 0.4;
   }
+  /** Finesse seule : ni ombres ni matières à refaire. À appeler juste avant un rendu, car changer de taille efface l'image. */
+  applyFinesse() { this.pr = Math.min(window.devicePixelRatio || 1, CONFIG.quality[this.state.settings.quality].pr) * this.dyn; this.renderer.setPixelRatio(Math.max(0.6, this.pr)); this.resize(); }
   applyQuality() {
     const q = CONFIG.quality[this.state.settings.quality];
     this.pr = Math.min(window.devicePixelRatio || 1, q.pr) * this.dyn;
