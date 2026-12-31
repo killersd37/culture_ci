@@ -87,7 +87,7 @@ UI.prototype.jr_missions = function () {
 };
 
 /* ---------------- 3. Le village se souvient ---------------- */
-const ouvrages = S => ({ tissu: S.mgWon('weaving'), toile: S.mgWon('korhogo'), pot: S.mgWon('poterie') });
+export const ouvrages = S => ({ tissu: S.mgWon('weaving'), toile: S.mgWon('korhogo'), pot: S.mgWon('poterie') });
 function vrai(S, si) {
   const [k, a] = si.split(':'); switch (k) {
     case 'jeu': return S.mgWon(a); case 'etoiles': return (S.minigames[a]?.stars || []).some(n => n >= 3); case 'monde': return S.cines.has('outro-' + WORLDS.findIndex(w => w.id === a)); case 'fete': return S.cines.has('fete:' + a);
@@ -107,9 +107,11 @@ Game.prototype.openConversation = function (rec, P, o) {
   return conversationBase.call(this, rec, P, o);
 };
 const toile = (l, h, dessin) => { const c = document.createElement('canvas'); c.width = l; c.height = h; dessin(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: 1, side: THREE.DoubleSide }); };
-function etoffe(mat, l, h, phase) { const g = new THREE.PlaneGeometry(l, h, 14, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = 0.5 - p.getY(i) / h; p.setZ(i, 0.045 * v * Math.sin(p.getX(i) * 9 + phase)); } g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; }
-const matTissu = () => toile(256, 336, g => { const C = ['#d49a2a', '#1e6b3c', '#b8322a', '#1a1a2e']; for (let b = 0; b < 8; b++) for (let i = 0; i < 28; i++) { g.fillStyle = C[(i * 2 + b * 3 + (i % 5 === 0)) % 4]; g.fillRect(b * 32, i * 12, 32, 12); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(b * 32, i * 12, 32, 1); g.fillRect(b * 32, i * 12, 2, 12); } });
-const matToile = motif => toile(256, 256, g => { clothBg(g, 256, 256); drawMotif(g, motif, 28, 28, 200); g.strokeStyle = '#2a1a0c'; g.lineWidth = 7; g.strokeRect(8, 8, 240, 240); });
+export function etoffe(mat, l, h, phase) { const g = new THREE.PlaneGeometry(l, h, 14, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = 0.5 - p.getY(i) / h; p.setZ(i, 0.045 * v * Math.sin(p.getX(i) * 9 + phase)); } g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = true; return m; }
+export const matTissu = () => toile(256, 336, g => { const C = ['#d49a2a', '#1e6b3c', '#b8322a', '#1a1a2e']; for (let b = 0; b < 8; b++) for (let i = 0; i < 28; i++) { g.fillStyle = C[(i * 2 + b * 3 + (i % 5 === 0)) % 4]; g.fillRect(b * 32, i * 12, 32, 12); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(b * 32, i * 12, 32, 1); g.fillRect(b * 32, i * 12, 2, 12); } });
+/** Pot de terre, comme celui de l'atelier */
+export const potCuit = () => { const m = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.09, 0], [0.17, 0.08], [0.2, 0.17], [0.17, 0.27], [0.1, 0.34], [0.12, 0.39]].map(p => new THREE.Vector2(...p)), 22), new THREE.MeshStandardMaterial({ color: 0xb0623a, roughness: 0.85, side: THREE.DoubleSide })); m.castShadow = true; return m; };
+export const matToile = motif => toile(256, 256, g => { clothBg(g, 256, 256); drawMotif(g, motif, 28, 28, 200); g.strokeStyle = '#2a1a0c'; g.lineWidth = 7; g.strokeRect(8, 8, 240, 240); });
 class Etal {
   constructor(g, w) {
     const e = VILLAGE.ETALS[idMonde(w)]; this.g = g; this.w = w; const [x, z] = w.findFree(e.x, e.z, 1.1), m = this.m = new THREE.Group(); m.position.set(x, w.heightAt(x, z), z); m.rotation.y = e.face;
@@ -119,7 +121,7 @@ class Etal {
   maj() {
     const O = ouvrages(this.g.state), cle = JSON.stringify(O); if (cle === this.cle) return; this.cle = cle; this.o.clear();
     if (O.tissu) { const t = etoffe(matTissu(), 1.02, 1.35, 0); t.position.set(-0.6, 1.33, 0.03); this.o.add(t); } if (O.toile) { const t = etoffe(matToile('tortue'), 1.02, 1.02, 2); t.position.set(0.6, 1.5, 0.03); this.o.add(t); }
-    if (O.pot) { const pot = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.09, 0], [0.17, 0.08], [0.2, 0.17], [0.17, 0.27], [0.1, 0.34], [0.12, 0.39]].map(p => new THREE.Vector2(...p)), 22), new THREE.MeshStandardMaterial({ color: 0xb0623a, roughness: 0.85, side: THREE.DoubleSide })); pot.position.set(0.1, 0.44, 0.42); pot.castShadow = true; this.o.add(pot); }
+    if (O.pot) { const pot = potCuit(); pot.position.set(0.1, 0.44, 0.42); this.o.add(pot); }
   }
   lire() {
     const O = ouvrages(this.g.state), P = []; if (O.tissu) P.push('Une étoffe comme celle que tu as tissée pend à la barre. Le vent la fait un peu bouger.'); if (O.toile) P.push('Ta toile peinte est accrochée à côté : une tortue.'); if (O.pot) P.push('Et voici un pot, monté anneau par anneau.');

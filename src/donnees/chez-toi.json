@@ -1,0 +1,110 @@
+{
+ "note": "Étape 4 : niveaux utiles, pages du carnet, case du joueur et créations au musée. Tout est inventé pour le jeu. Chaque texte : [français, anglais].",
+ "niveaux": {
+  "2": {"sorte": "tenue", "id": "argile"},
+  "3": {"sorte": "conte", "id": "presse"},
+  "4": {"sorte": "air", "id": "route"},
+  "5": {"sorte": "tenue", "id": "fleuve"},
+  "6": {"sorte": "conte", "id": "tambours"},
+  "7": {"sorte": "air", "id": "retour"},
+  "8": {"sorte": "tenue", "id": "braise"},
+  "9": {"sorte": "conte", "id": "panier"},
+  "10": {"sorte": "tenue", "id": "soleil"}
+ },
+ "sortes": {"tenue": ["Nouvelle tenue : %s", "New outfit: %s"], "conte": ["Nouveau conte de l'Ancien : %s", "New tale from the Elder: %s"], "air": ["Nouvel air de balafon : %s", "New balafon tune: %s"]},
+ "aide": {"tenue": ["À porter dans le Journal.", "Wear it from the Journal."], "conte": ["À lire dans le Journal, page Récits.", "Read it in the Journal, Stories page."], "air": ["À écouter dans le Journal, page Récits.", "Listen to it in the Journal, Stories page."]},
+ "prochain": ["Au niveau %d : %s", "At level %d: %s"],
+ "tenues": {
+  "argile": {"nom": ["Argile", "Clay"], "couleur": "#b5784a"},
+  "fleuve": {"nom": ["Fleuve", "River"], "couleur": "#2f6f94"},
+  "braise": {"nom": ["Braise", "Ember"], "couleur": "#c8431f"},
+  "soleil": {"nom": ["Soleil", "Sun"], "couleur": "#f2b632"},
+  "aube": {"nom": ["Aube", "Dawn"], "couleur": "#d98a86"}
+ },
+ "tenueNiveau": ["Atteins le niveau %d", "Reach level %d"],
+ "tenuesAGagner": ["Les tenues grisées se gagnent en montant de niveau, ou en retrouvant le carnet perdu.", "Greyed outfits are earned by levelling up, or by finding the lost notebook."],
+ "tenueCarnet": ["Retrouve les douze pages du carnet", "Find the twelve notebook pages"],
+ "contesTitre": ["Les contes de l'Ancien", "The Elder's tales"],
+ "contesNote": ["Contes inventés pour le jeu. Un nouveau s'ouvre à certains niveaux.", "Tales invented for the game. A new one opens at certain levels."],
+ "ferme": ["S'ouvre au niveau %d", "Opens at level %d"],
+ "lire": ["Lire le conte", "Read the tale"],
+ "contes": {
+  "presse": {"titre": ["Le voyageur pressé", "The hurried traveller"], "pages": [
+   ["Un homme voulait voir quatre villages en un seul jour. Il courut du matin jusqu'au soir.", "A man wanted to see four villages in a single day. He ran from morning till evening."],
+   ["Le soir, on lui demanda ce qu'il avait vu. Il réfléchit longtemps, puis il répondit : « Mes pieds. »", "In the evening, people asked him what he had seen. He thought for a long time, then answered: “My feet.”"],
+   ["Le lendemain, il s'assit sous un arbre. Et ce jour-là, tout le monde passa devant lui.", "The next day, he sat down under a tree. And that day, the whole world walked past him."]]},
+  "tambours": {"titre": ["Les deux tambours", "The two drums"], "pages": [
+   ["Deux voisins jouaient du tambour, chacun plus fort que l'autre. Le village fermait ses portes.", "Two neighbours played the drum, each louder than the other. The village shut its doors."],
+   ["Une petite fille s'assit entre eux et frappa dans ses mains, tout doucement. Pour l'entendre, ils durent baisser le ton.", "A little girl sat between them and clapped her hands, very softly. To hear her, they had to quieten down."],
+   ["Alors, pour la première fois, chacun entendit l'autre. Et les portes se rouvrirent une à une.", "Then, for the first time, each one heard the other. And the doors opened again, one by one."]]},
+  "panier": {"titre": ["Le panier de mots", "The basket of words"], "pages": [
+   ["Une vieille femme vint au marché avec un panier vide. « Je vends des mots », disait-elle. On riait.", "An old woman came to the market with an empty basket. “I sell words,” she said. People laughed."],
+   ["Un garçon lui acheta « merci ». Il l'essaya toute la journée, et rentra chez lui les bras pleins de fruits.", "A boy bought “thank you” from her. He tried it all day long, and went home with his arms full of fruit."],
+   ["Il revint chaque jour. Quand la femme fut trop fatiguée pour marcher, c'est lui qui porta le panier.", "He came back every day. When the woman was too tired to walk, he was the one who carried the basket."]]}
+ },
+ "airsTitre": ["Tes airs de balafon", "Your balafon tunes"],
+ "airsNote": ["Petites mélodies composées pour le jeu. Ce ne sont pas des airs traditionnels.", "Short melodies composed for the game. They are not traditional tunes."],
+ "ecouter": ["Écouter l'air", "Play the tune"],
+ "airs": {
+  "route": {"nom": ["L'air de la route", "The road tune"], "temps": 0.24, "notes": [[0,0],[2,1],[4,2],[2,3],[5,4],[4,5],[2,6],[0,8],[2,9],[4,10],[6,12],[5,13],[4,14],[2,15],[0,16],[4,16]]},
+  "retour": {"nom": ["L'air du retour", "The homecoming tune"], "temps": 0.3, "notes": [[6,0],[5,1],[4,2],[4,4],[2,5],[4,6],[5,8],[4,9],[2,10],[0,12],[2,13],[1,14],[0,16],[2,16],[4,16]]}
+ },
+ "carnet": {
+  "titre": ["Le carnet perdu", "The lost notebook"],
+  "aide": ["Douze pages sont cachées loin des chemins, trois par territoire. Tam-Tam bêle quand il en sent une.", "Twelve pages are hidden far from the paths, three in each land. Tam-Tam bleats when he smells one."],
+  "note": ["Carnet inventé pour le jeu.", "Notebook invented for the game."],
+  "invite": ["Ramasser la page", "Pick up the page"],
+  "trouve": ["Page du carnet %d sur 12", "Notebook page %d of 12"],
+  "complet": ["Le carnet est complet. L'enfant qui l'a écrit a bien vieilli : c'est l'Ancien.", "The notebook is complete. The child who wrote it has grown old: he is the Elder."],
+  "flair": ["Tam-Tam a senti quelque chose tout près…", "Tam-Tam smells something close by…"],
+  "compte": ["%d page(s) sur 3", "%d page(s) of 3"],
+  "pages": {
+   "akan": [
+    {"x": 21, "z": 35, "t": ["« J'avais dix ans quand je suis parti. J'ai emporté une gourde, un pagne et trop de questions. »", "“I was ten when I left. I took a gourd, a cloth and too many questions.”"]},
+    {"x": -14, "z": 37, "t": ["« Une femme m'a donné à manger sans demander mon nom. J'ai dit merci trois fois. »", "“A woman fed me without asking my name. I said thank you three times.”"]},
+    {"x": -16, "z": -30, "t": ["« Si tu lis cette page, c'est que tu regardes là où les autres passent. »", "“If you are reading this page, you look where others only walk by.”"]}],
+   "gour": [
+    {"x": 14, "z": 29, "t": ["« Le soleil tapait si fort que je marchais d'ombre en ombre, d'un arbre à l'autre. »", "“The sun beat so hard that I walked from shade to shade, from one tree to the next.”"]},
+    {"x": -19, "z": 7, "t": ["« Un peintre m'a laissé tracer une ligne. Elle tremblait. Il a dit : elle est vivante. »", "“A painter let me draw a line. It was shaking. He said: it is alive.”"]},
+    {"x": 34, "z": -14, "t": ["« La nuit, j'ai compté les toits au lieu des étoiles. Je me suis endormi à dix-sept. »", "“At night, I counted the roofs instead of the stars. I fell asleep at seventeen.”"]}],
+   "mande": [
+    {"x": -14, "z": 20, "t": ["« La brume a mangé le chemin. J'ai suivi le bruit de l'eau, et j'ai eu raison. »", "“The mist swallowed the path. I followed the sound of the water, and I was right.”"]},
+    {"x": 27, "z": -24, "t": ["« J'ai voulu danser avec les grands. Mes pieds ont mis trois jours à comprendre. »", "“I wanted to dance with the grown-ups. My feet took three days to understand.”"]},
+    {"x": 2, "z": -30, "t": ["« Un vieil homme m'a prêté son bâton pour la montagne. Je l'ai rendu plus court : il a ri. »", "“An old man lent me his stick for the mountain. I gave it back shorter: he laughed.”"]}],
+   "krou": [
+    {"x": 20, "z": 25, "t": ["« Dans la forêt, on marche doucement. J'ai appris à écouter avant de poser le pied. »", "“In the forest, you walk softly. I learned to listen before setting my foot down.”"]},
+    {"x": -5, "z": -24, "t": ["« J'ai aidé à pousser une pirogue. J'étais plus mouillé que les pêcheurs. »", "“I helped push a canoe. I was wetter than the fishermen.”"]},
+    {"x": -36, "z": 8, "t": ["« C'est ici que j'ai décidé : un jour, un autre enfant ferait ce voyage. »", "“It was here that I decided: one day, another child would make this journey.”"]}]
+  }
+ },
+ "case": {
+  "monde": "akan", "x": -6, "z": 41,
+  "nom": ["Ta case", "Your house"],
+  "offre": ["L'Ancien te prête une case, près de l'entrée du village akan. Tes ouvrages t'y attendent.", "The Elder lends you a house near the entrance of the Akan village. Your works are waiting for you there."],
+  "invite": ["S'occuper de ta case", "Look after your house"],
+  "titre": ["Ta case", "Your house"],
+  "texte": ["Ici, tu ranges ce que tu as fait et ce que tu as trouvé.", "Here you keep what you have made and what you have found."],
+  "vide": ["Encore vide : réussis le tissage, la poterie ou la toile, et retrouve des objets.", "Still empty: succeed at weaving, pottery or the cloth, and find objects."],
+  "natte": ["Couleur de la natte", "Mat colour"],
+  "matin": ["Dormir jusqu'au matin", "Sleep until morning"],
+  "soir": ["Se reposer jusqu'au soir", "Rest until evening"],
+  "nomme": ["Ton nom sur tes œuvres", "Your name on your works"],
+  "nommeAide": ["Un prénom ou un surnom. Il reste sur cet appareil.", "A first name or nickname. It stays on this device."],
+  "valider": ["Garder ce nom", "Keep this name"],
+  "fermer": ["Sortir de la rêverie", "Stop daydreaming"],
+  "copies": ["De petites copies : les vrais objets sont au musée. Les masques et les objets rituels n'y figurent pas.", "Small copies: the real objects are in the museum. Masks and ritual objects are left out."]
+ },
+ "nattes": {"paille": "#c9a35a", "terre": "#a8502c", "indigo": "#2a4a6a", "feuille": "#5f7a3a"},
+ "souvenirs": ["kita", "dja", "korhogo", "balafon", "boubou", "raphia", "tambour"],
+ "musee": {
+  "titre": ["Tes créations", "Your creations"],
+  "auteur": ["Œuvres de %s", "Works by %s"],
+  "anonyme": ["Jeune initié", "Young initiate"],
+  "invite": ["Regarder tes créations", "Look at your creations"],
+  "vide": ["Ce mur t'attend : réussis le tissage, la poterie ou la toile de Korhogo.", "This wall is waiting for you: succeed at weaving, pottery or the Korhogo cloth."],
+  "visiteurs": [
+   ["« Tu as vu ? C'est %s qui a fait ça ! »", "“Did you see? %s made this!”"],
+   ["« On sent la main dans chaque rang. »", "“You can feel the hand in every row.”"],
+   ["« Moi aussi, je veux apprendre. »", "“I want to learn too.”"]]
+ }
+}

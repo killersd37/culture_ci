@@ -117,6 +117,11 @@ export const LEVELS = [
   { xp: 700, title: 'Apprenti de la mémoire' },
   { xp: 1400, title: 'Disciple des Griots' },
   { xp: 2300, title: 'Gardien du patrimoine' },
+  { xp: 2900, title: 'Porteur de paroles' },
+  { xp: 3500, title: 'Ami des quatre terres' },
+  { xp: 4100, title: 'Veilleur du feu' },
+  { xp: 4700, title: 'Voix du voyage' },
+  { xp: 5300, title: 'Passeur de mémoire' },
 ];
 export const XP = { griot: 40, object: 60, zone: 15, fiche: 10, npc: 5, answer: 20, minigame: [40, 60, 90], achievement: 25 };
 
