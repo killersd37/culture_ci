@@ -27,4 +27,5 @@ import './js/98-aventures.js';
 import './js/98-parcours.js';
 import './js/98-vie.js';
 import './js/98-chez-toi.js';
+import './js/98-partage.js';
 import './js/99-boot.js';

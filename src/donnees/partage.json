@@ -1,0 +1,640 @@
+{
+ "note": "Étape 5 : défi du jour, sans fin, album photo, défi entre amis, jeu à deux et conteur de passage. Le conteur et ses énigmes sont inventés pour le jeu. Chaque texte : [français, anglais].",
+ "jour": {
+  "titre": [
+   "Défi du jour",
+   "Daily challenge"
+  ],
+  "aide": [
+   "Le même mini-jeu pour tout le monde aujourd'hui. Une récompense par jour.",
+   "The same mini-game for everyone today. One reward a day."
+  ],
+  "fait": [
+   "Défi du jour réussi. Reviens demain !",
+   "Daily challenge done. Come back tomorrow!"
+  ],
+  "gagne": [
+   "Défi du jour réussi : +%d XP",
+   "Daily challenge won: +%d XP"
+  ]
+ },
+ "infini": {
+  "titre": [
+   "Sans fin",
+   "Endless"
+  ],
+  "aide": [
+   "Chaque manche est un peu plus difficile. Combien en tiendras-tu ?",
+   "Each round is a little harder. How many will you last?"
+  ],
+  "manche": [
+   "Manche %d",
+   "Round %d"
+  ],
+  "suite": [
+   "Manche suivante",
+   "Next round"
+  ],
+  "fin": [
+   "%d manche(s) réussie(s)",
+   "%d round(s) won"
+  ],
+  "record": [
+   "Record : %d",
+   "Best: %d"
+  ]
+ },
+ "partage": {
+  "bouton": [
+   "Défier un ami",
+   "Challenge a friend"
+  ],
+  "texte": [
+   "J'ai fait %s points à « %s » dans Le Voyage des Griots. Tu fais mieux ?",
+   "I scored %s points at “%s” in Le Voyage des Griots. Can you beat me?"
+  ],
+  "recu": [
+   "Un ami te défie : « %s ». Son score : %s.",
+   "A friend challenges you: “%s”. Their score: %s."
+  ],
+  "relever": [
+   "Relever le défi",
+   "Take the challenge"
+  ],
+  "gagne": [
+   "Défi gagné ! %s contre %s.",
+   "Challenge won! %s against %s."
+  ],
+  "perdu": [
+   "Pas encore : %s contre %s. Tu peux réessayer.",
+   "Not yet: %s against %s. You can try again."
+  ],
+  "copie": [
+   "Message copié : colle-le où tu veux.",
+   "Message copied: paste it anywhere."
+  ]
+ },
+ "duo": {
+  "titre": [
+   "Jouer à deux",
+   "Two players"
+  ],
+  "aide": [
+   "Chacun son tour, sur le même appareil.",
+   "Take turns on the same device."
+  ],
+  "quiz": [
+   "Quiz : cinq questions chacun",
+   "Quiz: five questions each"
+  ],
+  "balafon": [
+   "Balafon : la même mélodie, chacun son tour",
+   "Balafon: the same melody, in turn"
+  ],
+  "joueur": [
+   "Joueur %d",
+   "Player %d"
+  ],
+  "passe": [
+   "Passe l'appareil au joueur %d.",
+   "Pass the device to player %d."
+  ],
+  "pret": [
+   "Je suis prêt·e",
+   "I'm ready"
+  ],
+  "gagne": [
+   "Le joueur %d gagne !",
+   "Player %d wins!"
+  ],
+  "egal": [
+   "Égalité : bravo à vous deux !",
+   "A draw: well done, both of you!"
+  ],
+  "score": [
+   "%d contre %d",
+   "%d against %d"
+  ],
+  "revanche": [
+   "Revanche",
+   "Rematch"
+  ]
+ },
+ "album": {
+  "titre": [
+   "Album photo",
+   "Photo album"
+  ],
+  "aide": [
+   "Quatre sujets par territoire. Approche-toi, cadre, puis prends la photo.",
+   "Four subjects in each land. Get close, frame them, then take the picture."
+  ],
+  "ouvrir": [
+   "Appareil photo",
+   "Camera"
+  ],
+  "prendre": [
+   "Prendre la photo",
+   "Take the picture"
+  ],
+  "bien": [
+   "Belle photo : %s !",
+   "Nice picture: %s!"
+  ],
+  "rien": [
+   "Aucun sujet dans le cadre. Regarde la liste de l'album.",
+   "No subject in the frame. Check the album's list."
+  ],
+  "loin": [
+   "Approche-toi encore un peu : %s.",
+   "Get a little closer: %s."
+  ],
+  "vide": [
+   "À photographier",
+   "To photograph"
+  ],
+  "local": [
+   "Les photos restent sur cet appareil.",
+   "Pictures stay on this device."
+  ],
+  "sujets": {
+   "akan": [
+    {
+     "id": "palais",
+     "nom": [
+      "La cour du palais",
+      "The palace courtyard"
+     ],
+     "x": 0,
+     "z": -24,
+     "h": 3,
+     "d": 24
+    },
+    {
+     "id": "amenan",
+     "nom": [
+      "Mère Amenan Akissi",
+      "Mother Amenan Akissi"
+     ],
+     "x": -20,
+     "z": 5.5,
+     "h": 1.3,
+     "d": 9
+    },
+    {
+     "id": "marche",
+     "nom": [
+      "Le marché",
+      "The market"
+     ],
+     "x": 11,
+     "z": 22,
+     "h": 1.5,
+     "d": 15
+    },
+    {
+     "id": "cabri",
+     "nom": [
+      "Tam-Tam le cabri",
+      "Tam-Tam the kid goat"
+     ],
+     "tam": true,
+     "h": 0.4,
+     "d": 7
+    }
+   ],
+   "gour": [
+    {
+     "id": "greniers",
+     "nom": [
+      "Les greniers",
+      "The granaries"
+     ],
+     "x": -21,
+     "z": 26,
+     "h": 2,
+     "d": 18
+    },
+    {
+     "id": "sie",
+     "nom": [
+      "Maître Coulibaly Sié",
+      "Master Coulibaly Sié"
+     ],
+     "x": 19,
+     "z": 6,
+     "h": 1.3,
+     "d": 9
+    },
+    {
+     "id": "yeo",
+     "nom": [
+      "Vieux Yéo Kolo",
+      "Old Yéo Kolo"
+     ],
+     "x": 15,
+     "z": -15,
+     "h": 1.3,
+     "d": 9
+    },
+    {
+     "id": "place",
+     "nom": [
+      "La place du village",
+      "The village square"
+     ],
+     "x": 0,
+     "z": 9,
+     "h": 1,
+     "d": 14
+    }
+   ],
+   "mande": [
+    {
+     "id": "montagne",
+     "nom": [
+      "Le pied de la montagne",
+      "The foot of the mountain"
+     ],
+     "x": -25,
+     "z": -23,
+     "h": 3,
+     "d": 24
+    },
+    {
+     "id": "rizieres",
+     "nom": [
+      "Les rizières",
+      "The rice fields"
+     ],
+     "x": 22,
+     "z": 22,
+     "h": 0.6,
+     "d": 16
+    },
+    {
+     "id": "rive",
+     "nom": [
+      "La rive des tisserands",
+      "The weavers' riverbank"
+     ],
+     "x": -5,
+     "z": 41,
+     "h": 1,
+     "d": 15
+    },
+    {
+     "id": "diabate",
+     "nom": [
+      "Djéli Mamadou Diabaté",
+      "Djeli Mamadou Diabaté"
+     ],
+     "x": -4,
+     "z": 1,
+     "h": 1.3,
+     "d": 9
+    }
+   ],
+   "krou": [
+    {
+     "id": "fromager",
+     "nom": [
+      "Le grand fromager",
+      "The great kapok tree"
+     ],
+     "x": -31,
+     "z": -25,
+     "h": 4,
+     "d": 22
+    },
+    {
+     "id": "raphia",
+     "nom": [
+      "L'atelier du raphia",
+      "The raffia workshop"
+     ],
+     "x": -19,
+     "z": 9,
+     "h": 1.2,
+     "d": 13
+    },
+    {
+     "id": "village",
+     "nom": [
+      "La clairière du village",
+      "The village clearing"
+     ],
+     "x": 0,
+     "z": 2,
+     "h": 1.5,
+     "d": 16
+    },
+    {
+     "id": "zadi",
+     "nom": [
+      "Vieux Zadi Gnagbo",
+      "Old Zadi Gnagbo"
+     ],
+     "x": -3.5,
+     "z": -1,
+     "h": 1.3,
+     "d": 9
+    }
+   ]
+  }
+ },
+ "conteur": {
+  "nom": [
+   "Le conteur de passage",
+   "The travelling storyteller"
+  ],
+  "role": [
+   "Voyageur · personnage inventé",
+   "Traveller · invented character"
+  ],
+  "invite": [
+   "Écouter le conteur",
+   "Listen to the storyteller"
+  ],
+  "arrive": [
+   "Le conteur de passage est cette semaine dans « %s ».",
+   "The travelling storyteller is in “%s” this week."
+  ],
+  "accueil": [
+   "« Je change de village chaque semaine, et d'énigme aussi. Écoute bien. »",
+   "“I change village every week, and riddle too. Listen well.”"
+  ],
+  "bravo": [
+   "« Bien trouvé ! Reviens la semaine prochaine, j'en aurai une autre. »",
+   "“Well found! Come back next week, I'll have another one.”"
+  ],
+  "non": [
+   "« Pas tout à fait. Réfléchis, puis reviens me voir. »",
+   "“Not quite. Think about it, then come back.”"
+  ],
+  "deja": [
+   "« Tu as déjà trouvé celle de la semaine. La prochaine est encore dans mon sac. »",
+   "“You already found this week's. The next one is still in my bag.”"
+  ],
+  "enigmes": [
+   {
+    "q": [
+     "Plus je suis longue, plus tu te rapproches de la fin. Qui suis-je ?",
+     "The longer I am, the closer you get to the end. What am I?"
+    ],
+    "r": [
+     [
+      "Une histoire",
+      "A story"
+     ],
+     [
+      "Une rivière",
+      "A river"
+     ],
+     [
+      "Une ombre",
+      "A shadow"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Je te suis au soleil et je te quitte dans le noir. Qui suis-je ?",
+     "I follow you in the sun and leave you in the dark. What am I?"
+    ],
+    "r": [
+     [
+      "Ton ombre",
+      "Your shadow"
+     ],
+     [
+      "Ton chien",
+      "Your dog"
+     ],
+     [
+      "Le vent",
+      "The wind"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "On me donne, et pourtant on me garde. Qui suis-je ?",
+     "You give me, and yet you keep me. What am I?"
+    ],
+    "r": [
+     [
+      "Une parole",
+      "Your word"
+     ],
+     [
+      "Un fruit",
+      "A fruit"
+     ],
+     [
+      "Une pirogue",
+      "A canoe"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Je cours sans jambes et je chante sans bouche. Qui suis-je ?",
+     "I run without legs and sing without a mouth. What am I?"
+    ],
+    "r": [
+     [
+      "Le ruisseau",
+      "The stream"
+     ],
+     [
+      "Le tambour",
+      "The drum"
+     ],
+     [
+      "La nuit",
+      "The night"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Plus on m'enlève de terre, plus je grandis. Qui suis-je ?",
+     "The more earth you take from me, the bigger I grow. What am I?"
+    ],
+    "r": [
+     [
+      "Un trou",
+      "A hole"
+     ],
+     [
+      "Un arbre",
+      "A tree"
+     ],
+     [
+      "Un pot",
+      "A pot"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Je me vide pour te remplir. Qui suis-je ?",
+     "I empty myself to fill you. What am I?"
+    ],
+    "r": [
+     [
+      "La marmite",
+      "The cooking pot"
+     ],
+     [
+      "Le panier percé",
+      "The leaky basket"
+     ],
+     [
+      "Le nuage",
+      "The cloud"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Je mange tout, mais si je bois, je meurs. Qui suis-je ?",
+     "I eat everything, but if I drink, I die. What am I?"
+    ],
+    "r": [
+     [
+      "Le feu",
+      "Fire"
+     ],
+     [
+      "Le cabri",
+      "The kid goat"
+     ],
+     [
+      "Le sable",
+      "Sand"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Tout le monde m'a, mais les autres s'en servent plus que moi. Qui suis-je ?",
+     "You own me, but others use me more than you do. What am I?"
+    ],
+    "r": [
+     [
+      "Ton nom",
+      "Your name"
+     ],
+     [
+      "Ta natte",
+      "Your mat"
+     ],
+     [
+      "Ta voix",
+      "Your voice"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Je traverse le village sans jamais bouger. Qui suis-je ?",
+     "I cross the village without ever moving. What am I?"
+    ],
+    "r": [
+     [
+      "Le chemin",
+      "The path"
+     ],
+     [
+      "Le chasseur",
+      "The hunter"
+     ],
+     [
+      "La fumée",
+      "The smoke"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "Je tombe sans me faire mal. Qui suis-je ?",
+     "I fall without getting hurt. What am I?"
+    ],
+    "r": [
+     [
+      "La nuit",
+      "Night"
+     ],
+     [
+      "Le mil",
+      "Millet"
+     ],
+     [
+      "Le toit",
+      "The roof"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "On me partage, et je ne diminue pas. Qui suis-je ?",
+     "You share me, and I never get smaller. What am I?"
+    ],
+    "r": [
+     [
+      "Le savoir",
+      "Knowledge"
+     ],
+     [
+      "Le repas",
+      "A meal"
+     ],
+     [
+      "La gourde d'eau",
+      "The water gourd"
+     ]
+    ]
+   },
+   {
+    "q": [
+     "J'ai des dents et je ne mords pas. Qui suis-je ?",
+     "I have teeth but I never bite. What am I?"
+    ],
+    "r": [
+     [
+      "Le peigne",
+      "The comb"
+     ],
+     [
+      "Le lion",
+      "The lion"
+     ],
+     [
+      "La pierre",
+      "The stone"
+     ]
+    ]
+   }
+  ],
+  "places": {
+   "akan": [
+    5,
+    30
+   ],
+   "gour": [
+    5,
+    14
+   ],
+   "mande": [
+    6,
+    6
+   ],
+   "krou": [
+    6,
+    7
+   ]
+  }
+ }
+}
