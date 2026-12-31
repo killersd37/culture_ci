@@ -45,7 +45,7 @@ export default async (A) => {
   console.log('overlays left:', await A.ev(`__game.ui.overlays.join()`));
   // Hear other two griots -> mission
   for (const [x, z] of [[-20, 7.5], [15.5, 3]]) { await tp(x, z); await A.sleep(500); await A.key('KeyE', 'e'); await A.sleep(400);
-    for (let i = 0; i < 40 && await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`); i++) { await A.ev(`document.querySelector('#dlg-next').click()`); await A.sleep(120); } }
+    for (let i = 0; i < 110 && await A.ev(`document.querySelector('#scr-dialog').classList.contains('show')`); i++) { await A.ev(`document.querySelector('#dlg-next').click()`); await A.sleep(120); } }
   await A.sleep(1200);
   console.log('mission dja:', await A.ev(`__game.world.objects.find(o=>o.id==='dja').status`), 'toasts:', await A.ev(`[...document.querySelectorAll('.toast')].map(t=>t.textContent).join(' | ')`));
   console.log('mission text:', await A.ev(`document.querySelector('#mission-text').textContent`));

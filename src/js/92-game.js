@@ -141,7 +141,8 @@ export class Game {
       const d = Math.hypot(r.pos.x - this.player.pos.x, r.pos.z - this.player.pos.z) - (r.kind === 'vitrine' || r.kind === 'exit' ? 0.6 : 0);
       if (d < bd) { bd = d; best = r; }
     }
-    return best || this.portePres();
+    const porte = best && best.kind !== 'enigme' ? null : this.portePres(); // une porte plus proche passe avant une pièce d'énigme
+    return porte && (!best || Math.hypot(porte.pos.x - this.player.pos.x, porte.pos.z - this.player.pos.z) < bd) ? porte : best;
   }
   /** Case dont la porte est à portée, vue de dehors */
   portePres() {
@@ -308,6 +309,7 @@ export class Game {
       case 'recenter': if (this.player) this.rig.recenter(this.player.facing); break;
       case 'pause': if (this.mode === 'play') ui.openOverlay('pause'); break;
       case 'interact': this.interact(); break;
+      case 'sauter': this.input.jump = true; break;
       case 'run': this.input.run = !this.input.run; $('#btn-run').classList.toggle('on', this.input.run); break;
       case 'dlg-next': this.dlgNext(); break;
       case 'dlg-close': this.closeDialog(); break;

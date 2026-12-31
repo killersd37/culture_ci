@@ -44,7 +44,7 @@ export class MiniGames {
   }
   start(level = this.level) {
     if (!this.unlocked(level)) return; this.level = level; this.destroyCur();
-    const G = { balafon: BalafonGame, korhogo: this.variant === 'motifs' ? KorhogoGame : MG_CLASSES.KorhogoPuzzle, masks: MasksGame, weaving: WeavingGame }[this.id];
+    const G = { balafon: BalafonGame, korhogo: this.variant === 'motifs' ? KorhogoGame : MG_CLASSES.KorhogoPuzzle, masks: MasksGame, weaving: WeavingGame }[this.id] || MG_CLASSES[this.id];
     this.header(LEVEL_NAMES[level]); this.body().innerHTML = '';
     this.cur = new G(this, level); this.cur.mount(this.body());
   }

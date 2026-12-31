@@ -873,7 +873,7 @@ export class Player {
     if (!this.grounded || this.vy > 0) { this.vy -= CONFIG.gravity * dt; this.pos.y += this.vy * dt; if (this.pos.y <= ground) { this.pos.y = ground; this.vy = 0; this.grounded = true; } }
     else { if (this.pos.y - ground > 0.45) this.grounded = false; else this.pos.y = damp(this.pos.y, ground, 25, dt); }
     this.h.root.rotation.y = this.facing;
-    this.h.update(dt, { speed: this.speed > 0.2 ? this.speed : 0, run: running && this.speed > 4.5, air: !this.grounded, turn: this.turnRate > 2.5 && this.speed < 0.6 });
+    this.h.update(dt, { speed: this.speed > 0.2 ? this.speed : 0, run: running && this.speed > 4.5, air: !this.grounded, turn: this.turnRate > 2.5 && this.speed < 0.6 && !this.danse, act: this.danse && this.speed < 0.3 ? 'danse' : null });
   }
 }
 

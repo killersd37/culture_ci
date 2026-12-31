@@ -142,10 +142,10 @@ Game.prototype.showHub = async function () {
 };
 
 /* ---------------- 7 · Journal : catégories à gauche, détail à droite ---------------- */
-const JR_CATS = [['main', '⚔️', 'Principales'], ['side', '🤝', 'Secondaires'], ['collection', '🧺', 'Collection'], ['discovery', '🔍', 'Découverte'], ['done', '✅', 'Terminées']];
+const JR_CATS = [['main', '⚔️', 'Principales'], ['side', '🤝', 'Secondaires'], ['adventure', '🐾', 'Aventures'], ['collection', '🧺', 'Collection'], ['discovery', '🔍', 'Découverte'], ['done', '✅', 'Terminées']];
 Object.assign(UI.prototype, {
   jr_missions() {
-    const Q = this.g.quests, S = this.S, list = { main: [], side: [], collection: [], discovery: [], done: [] }; let locked = 0;
+    const Q = this.g.quests, S = this.S, list = { main: [], side: [], adventure: [], collection: [], discovery: [], done: [] }; let locked = 0;
     for (const q of QUESTS) { const s = Q.status(q); if (s === 'locked') locked++; else if (s === 'done') list.done.push(q); else list[q.cat].push(q); }
     let cat = this.jrCat; if (!list[cat]) { const tq = S.tracked && QUEST_BY_ID[S.tracked]; cat = tq && Q.status(tq) !== 'done' ? tq.cat : 'main'; } this.jrCat = cat;
     const rank = q => (q.id === S.tracked ? 0 : Q.status(q) === 'active' ? 1 : 2), items = [...list[cat]].sort((a, b) => rank(a) - rank(b));
@@ -183,7 +183,7 @@ UI.prototype.renderSettings = function () {
     sel('dayNight', 'Jour et nuit', [['cycle', 'Cycle (aube, jour, coucher de soleil, nuit)'], ['day', 'Toujours le jour'], ['dusk', 'Toujours le coucher de soleil'], ['night', 'Toujours la nuit']]) +
     range('dayLength', 'Durée d’une journée (minutes)', 4, 30, 1) +
     sel('weather', 'Météo', [['auto', 'Variable (automatique)'], ['clair', 'Toujours dégagé'], ['nuageux', 'Toujours nuageux'], ['pluie', 'Toujours la pluie']]) +
-    sw('skipSeenCine', 'Passer les cinématiques déjà vues') +
+    sw('vibrations', 'Vibrations du téléphone') + sw('skipSeenCine', 'Passer les cinématiques déjà vues') +
     `<div class="row"><label>Tenue de l’Initié</label><div class="swatches">${Object.entries(TUNICS).map(([k, c]) => `<button class="swatch ${s.tunic === k ? 'on' : ''}" style="background:${c}" data-act="tunic" data-tunic="${k}" title="${k}"></button>`).join('')}</div></div>`;
   else if (cat === 'audio') pane = `<h3>Audio</h3>` + range('master', 'Volume général') + sw('musicOn', 'Musique') + range('music', 'Volume de la musique') + range('sfx', 'Effets sonores') +
     `<div class="row"><label id="bal-lbl">${this.t(s.balafonOn ? 'balafonOn' : 'balafonOff')}</label><button class="switch ${s.balafonOn ? 'on' : ''}" data-act="toggle-balafon"></button></div>` + range('balafon', 'Son du balafon') +

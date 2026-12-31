@@ -43,10 +43,8 @@ export const CHAPTERS = [
    Les coordonnées sont celles du monde courant. 'player:'/'npc:' sont résolus à l'exécution. */
 export const CINEMATICS = {
   prologue: { title: 'La Quête de la Mémoire Ancestrale', note: 'Récit fictif — les personnages sont inventés. Les informations patrimoniales sont présentées dans les fiches.', shots: [
-    { from: [-30, 34, 70], to: [26, 26, 52], look: [0, 0, 0], dur: 6, text: "Il existe des savoirs qui ne s'écrivent pas : ils se racontent, se chantent, se tissent et se sculptent." },
-    { from: [24, 9, -4], to: [12, 7, -9], look: [0, 4, -35], dur: 6, text: "Mais cette nuit, dans quatre territoires de Côte d'Ivoire, seize objets ont quitté leur place. Aucune porte forcée. Aucun bruit." },
+    { from: [-30, 34, 70], to: [26, 26, 52], look: [0, 0, 0], dur: 6, text: "Cette nuit, dans quatre territoires de Côte d'Ivoire, seize objets ont quitté leur place. Aucune porte forcée. Aucun bruit." },
     { from: 'mentor:front', to: 'mentor:close', look: 'mentor:head', dur: 5, speaker: 'ancien', text: "Approche, jeune initié. On m'appelle l'Ancien. Tu veux savoir qui a déplacé ces objets, et pourquoi ? Une page déchirée le dit." },
-    { from: 'mentor:close', to: 'mentor:side', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Ses quatre morceaux sont dispersés : le Royaume Akan, les Terres Gour, les Vallées Mandé et les Forêts Krou en gardent chacun un." },
     { from: 'mentor:side', to: 'mentor:wide', look: 'mentor:head', dur: 6, speaker: 'ancien', text: "Écoute les sages, apprends leurs gestes, retrouve les objets. Chaque territoire accompli te rendra un morceau de la page." },
     { from: 'player:back', to: 'player:high', look: [0, 2, -12], dur: 6, speaker: 'ancien', text: "Ton voyage commence ici. Chapitre 1 : les secrets du Royaume Akan. Nanan Kouassi Yao, sage de la cour, t'attend devant le palais." },
   ] },

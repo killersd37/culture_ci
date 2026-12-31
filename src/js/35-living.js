@@ -160,8 +160,8 @@ Object.assign(World.prototype, {
       const P = [part(new THREE.BoxGeometry(1.8, 0.08, 0.8), 0x4a2e18, { y: 0.72 }), ...[-0.8, 0.8].flatMap(sx => [-0.3, 0.3].map(sz => part(new THREE.BoxGeometry(0.07, 0.72, 0.07), 0x3a2414, { x: sx, y: 0.36, z: sz })))];
       for (let i = 0; i < 4; i++) P.push(part(new THREE.ConeGeometry(0.18, 0.42, 8), [0xb8322a, 0xD49A2A, 0x234E36, 0xF9F5EB][i], { x: -0.63 + i * 0.42, y: 0.97 }, 0.1));
       mesh = objetModele('krou:table_masques', 1, 18) || vcMesh(P, M.vc()); this.col.box(s.x - 0.9, s.z - 0.4, s.x + 0.9, s.z + 0.4);
-    } else { mesh = new THREE.Group(); }
-    mesh.position.set(s.x, y, s.z); mesh.rotation.y = s.ry || 0; this.group.add(mesh);
+    } else { mesh = (s.modele && objetModele(s.modele, 1, 18)) || new THREE.Group(); if (s.modele && !s.dedans) this.col.circle(s.x, s.z, 0.8); }
+    mesh.position.set(s.x, y, s.z); mesh.rotation.y = s.ry || s.face || 0; this.group.add(mesh);
     const mark = new THREE.Sprite(new THREE.SpriteMaterial({ map: badgeTex('game', '★', '#7fd0ff'), depthWrite: false })); mark.scale.setScalar(0.55); mark.position.set(s.x, y + 2.1, s.z); this.group.add(mark);
     const proxy = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 2, 8), MATS.proxy || sharedMat('proxy', () => new THREE.MeshBasicMaterial({ visible: false }))); proxy.position.set(s.x, y + 1, s.z); this.group.add(proxy);
     const rec = { kind: 'station', id: s.id, def: s, pos: new THREE.Vector3(s.x, y, s.z), mark };

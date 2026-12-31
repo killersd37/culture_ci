@@ -13,7 +13,7 @@ import { PersonnageModele } from './22-personnages.js';
 const DEFAULT_SETTINGS = {
   master: 0.85, music: 0.5, sfx: 0.85, balafon: 0.9, balafonOn: true, musicOn: true,
   camSens: 1, quality: defaultQuality(), lang: 'fr', tunic: 'orange', weather: 'auto',
-  voiceOn: true, voiceVol: 0.9, voiceRate: 1, textSize: 'm', dayNight: 'cycle', dayLength: 12, skipSeenCine: false, ecran: 'auto',
+  voiceOn: true, voiceVol: 0.9, voiceRate: 1, textSize: 'm', dayNight: 'cycle', dayLength: 12, skipSeenCine: false, ecran: 'auto', vibrations: true,
 };
 const SAVE = { version: 2, slots: 3, settings: 'griots3d.settings', meta: 'griots3d.v2.meta', slot: n => 'griots3d.v2.slot' + n, legacy: 'griots3d.save.v1' };
 const SET_FIELDS = ['collected', 'heard', 'missionNotified', 'visited', 'zones', 'fiches', 'npcTalked', 'items', 'cines', 'answers'];
@@ -699,6 +699,7 @@ export class Humanoid {
       else if (act === 'work') { T.torsoX = 0.42; T.shLX = -0.95 + 0.3 * Math.sin(t * 3); T.shRX = -0.95 + 0.3 * Math.sin(t * 3 + 1.6); T.elLX = T.elRX = -0.6; T.knLX = T.knRX = 0.22; T.hipLX = T.hipRX = -0.1; T.headX = 0.2; }
       else if (act === 'paint') { T.torsoX = 0.22; T.shRX = -1.15 + 0.25 * Math.sin(t * 2.5); T.shRZ = -0.2 + 0.15 * Math.sin(t * 1.7); T.elRX = -0.55; T.shLX = -0.3; T.elLX = -0.9; T.headX = 0.18; }
       else if (act === 'carve') { T.torsoX = 0.36; T.shRX = -1.0 + 0.55 * Math.max(0, Math.sin(t * 5)); T.elRX = -0.8; T.shLX = -0.85; T.elLX = -0.95; T.headX = 0.22; }
+      else if (act === 'danse') { const k = Math.sin(t * 6.5); T.hipsY = 0.95 - 0.045 * Math.abs(k); T.torsoZ = 0.1 * k; T.torsoX = 0.08; T.shLX = -1.5 - 0.5 * k; T.shRX = -1.5 + 0.5 * k; T.shLZ = 0.35; T.shRZ = -0.35; T.elLX = T.elRX = -0.9; T.hipLX = -0.35 * Math.max(0, k); T.knLX = 0.6 * Math.max(0, k); T.hipRX = -0.35 * Math.max(0, -k); T.knRX = 0.6 * Math.max(0, -k); }
       else if (act === 'sell') { T.shRX = -0.6 + 0.2 * Math.sin(t * 2.2); T.elRX = -0.9; T.shRZ = -0.25; T.headY = 0.25 * Math.sin(t * 0.6); }
     }
     // animations ponctuelles

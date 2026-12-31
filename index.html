@@ -367,7 +367,7 @@ body.fs-l{--fs:1.15} body.fs-xl{--fs:1.3}
 .bigwin .scroll{overflow:auto;flex:1;min-height:0;padding-right:6px;display:flex;flex-direction:column;gap:10px}
 .tabs{flex-wrap:wrap}
 .chip{display:inline-block;font:800 11px 'Nunito';padding:2px 8px;border-radius:20px;background:#2a1a0e;border:1px solid var(--gold);color:#ffe3a0;text-transform:uppercase;letter-spacing:.5px}
-.chip.main{background:#8a3a12}.chip.side{background:#2a4a6a}.chip.collection{background:#5a4a12}.chip.discovery{background:#234E36}.chip.fiction{background:#4a2a4a}
+.chip.main{background:#8a3a12}.chip.side{background:#2a4a6a}.chip.collection{background:#5a4a12}.chip.discovery{background:#234E36}.chip.adventure{background:#6a3a5a}.chip.fiction{background:#4a2a4a}
 .qcard{background:rgba(0,0,0,.25);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
 .qcard.tracked{background:rgba(212,154,42,.2);box-shadow:0 0 0 2px var(--gold-l) inset}
 .qcard.done{opacity:.75;border-left-color:var(--ok)}
@@ -469,6 +469,18 @@ body.cine #hud{display:none!important}
 .mg-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
 .mg-hud{display:flex;gap:16px;justify-content:center;font:800 15px 'Nunito';flex-wrap:wrap}
 .mg-status{text-align:center;font-weight:800;color:#ffe3a0;min-height:22px;margin:6px 0}
+.at-jeu{display:flex;flex-direction:column;align-items:center;gap:8px;touch-action:manipulation}.at-ordre{width:100%}
+.at-toile{width:min(100%,620px);height:auto;border-radius:14px;border:3px solid #6a4a22;display:block}.at-danse{width:min(100%,520px)}
+.at-jeu .mg-status{font-size:calc(17px * var(--fs));margin:2px 0;min-height:26px}.at-jeu .mg-status.oui{color:#b9f0a0}.at-jeu .mg-status.non{color:#ffc2a8}
+.at-boutons{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.at-boutons .btn{min-height:52px;touch-action:none}.at-boutons .brille{box-shadow:0 0 0 4px rgba(255,211,77,.7)}
+.at-poids{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}.at-poids button{width:62px;height:52px;border-radius:10px;border:3px solid #6a4a22;background:linear-gradient(#e0b050,#a87422);color:#2a1508;font:900 21px 'Nunito';touch-action:none}.at-poids .on{border-color:#fff3b0;box-shadow:0 0 0 3px #7ed957;transform:translateY(-3px)}
+.at-fleches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,520px)}.at-fleches button{min-height:66px;border-radius:14px;border:3px solid #1a0e14;background:var(--c);color:#1a0e14;font:900 32px sans-serif;touch-action:none}.at-fleches button:active{filter:brightness(1.3)}
+.at-etapes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.at-etapes button{display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;text-align:left;background:#2a1a0e;border:3px solid #6a4a22;border-radius:12px;color:var(--ivory);font:800 calc(15px * var(--fs)) 'Nunito'}.at-etapes i{flex:none;width:28px;height:28px;border-radius:50%;background:#0004;border:2px solid #fff4;font:900 15px/24px 'Nunito';text-align:center}.at-etapes button:disabled{border-color:#7ed957;opacity:.75}
+@media (max-width:600px){.at-etapes{grid-template-columns:1fr;gap:7px}.at-etapes button{min-height:52px}}
+@media (max-height:520px) and (orientation:landscape){.at-toile{width:auto;max-width:100%;height:max(120px,calc(100vh - 214px))}.at-jeu{gap:4px}.at-jeu .mg-status{min-height:20px;font-size:14px}.at-poids button{height:42px;width:52px}.at-fleches button{min-height:46px;font-size:24px}.at-boutons .btn{min-height:42px}.at-etapes button{min-height:44px;padding:4px 10px}}
+#parcours{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(128px + var(--safe-b,0px));width:min(480px,calc(100% - 28px));box-sizing:border-box;padding:9px 14px;border-radius:14px;background:rgba(30,22,16,.9);border:2px solid var(--gold);color:var(--ivory);text-align:center;font:700 calc(14.5px * var(--fs))/1.35 'Nunito';pointer-events:none;z-index:4}#parcours b{display:block;color:#ffd34d}#parcours i{display:block;font-style:normal;letter-spacing:2px;color:#b9f0a0}#parcours i:empty{display:none}
+#btn-saut{display:none}.a-sauter #btn-saut{display:inline-flex}.en-pirogue #btn-run{display:none}
+@media (max-width:700px) and (orientation:portrait){#parcours{bottom:auto;transform:none;left:10px;top:calc(76px + var(--safe-t,0px));width:calc(100% - 142px);padding:7px 10px;font-size:13px;line-height:1.3}}@media (max-width:700px),(max-height:520px){.a-parcours #mission{visibility:hidden}}@media (max-height:520px){#parcours{bottom:64px;width:min(400px,46%);font-size:13px;padding:6px 10px}}
 .mg-hint{text-align:center;font-size:12.5px;font-weight:700;opacity:.8;margin:6px 0}
 .bal-frame{display:flex;gap:10px;justify-content:center;align-items:flex-start;padding:18px 10px 30px;background:linear-gradient(180deg,#5a3a1c,#3a2414);border-radius:14px;border:3px solid #8a5a2a;margin:8px auto;max-width:640px;touch-action:none}
 .bal-bar{width:min(64px,11vw);border-radius:6px;border:2px solid #3a2008;background:linear-gradient(180deg,#c98a4a,#8a5a2a);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 0;color:#2a1406;font:800 14px 'Nunito';transition:transform .08s}
@@ -939,8 +951,10 @@ body.scene-flamme :is(.hud-col,#mission,#mission-ptr,.joy,#btn-act,.keys-help,#k
   <div class="joy" id="joy"><span class="ar" style="left:62px;top:6px">▲</span><span class="ar" style="left:62px;bottom:6px">▼</span><span class="ar" style="left:8px;top:58px">◀</span><span class="ar" style="right:8px;top:58px">▶</span><div class="knob" id="joy-knob"></div></div>
   <div class="mob-btns">
     <button class="round" id="btn-act" data-act="interact" title="Interagir"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V3.5a1.5 1.5 0 0 1 3 0V10h.5V5a1.5 1.5 0 0 1 3 0v9c0 4-2.5 7-6.5 7-2.6 0-4.2-1.2-5.6-3.2L4 13.8a1.4 1.4 0 0 1 2.2-1.7L9 14.5z"/></svg></button>
+    <button class="round" id="btn-saut" data-act="sauter" title="Sauter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 8h-4.5v5h-5v-5H5zM5 18.5h14V21H5z"/></svg></button>
     <button class="round" id="btn-run" data-act="run" title="Courir"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="15" cy="4" r="2.2"/><path d="M9.5 8.5l4-1.5 3 3 3 .5-.4 2-3.8-.7-1.4-1.3-1.3 3.6 2.9 2.4-1.2 6h-2.1l1-4.8-2.8-2.1-1.4 3.1L4 18.6l-.8-1.9 4.3-1.4 2.5-5.3-1.4.6-1.3 2.6-1.8-.9z"/></svg></button>
   </div>
+  <div class="hidden" id="parcours" role="status"></div>
   <div class="bubble hidden" id="hint"></div>
   <div class="keys-help" id="keys-help"></div>
 </section>

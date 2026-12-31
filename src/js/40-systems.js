@@ -11,7 +11,7 @@ import { clamp, esc, smooth } from './20-core.js';
 export const QUEST_BY_ID = Object.fromEntries(QUESTS.map(q => [q.id, q]));
 export const ZONE_BY_ID = Object.fromEntries(Object.values(ZONES).flat().map(z => [z.id, z]));
 export const NPC_BY_ID = Object.fromEntries(Object.values(NPCS).flat().map(n => [n.id, n]));
-export const CAT_NAMES = { main: 'Principale', side: 'Secondaire', collection: 'Collection', discovery: 'Découverte' };
+export const CAT_NAMES = { main: 'Principale', side: 'Secondaire', collection: 'Collection', discovery: 'Découverte', adventure: 'Aventure' };
 
 /* ---------- Gestionnaire de missions ---------- */
 export class QuestManager {
@@ -45,6 +45,7 @@ export class QuestManager {
       case 'ceremony': return S.questDone('final') || !!(r && r.flags && r.flags.ceremony);
       case 'answer': return S.answers.has(o.v);
       case 'talk': return !!(r && r.flags && r.flags['talk:' + o.v]);
+      case 'piste': case 'ramener': case 'suivre': case 'cache': case 'veillee': return !!(r && r.flags && r.flags['fait:' + o.t]); // aventures (98-aventures)
     }
     return false;
   }
@@ -85,7 +86,7 @@ export class QuestManager {
   pickTracked() {
     const cur = this.g.world ? this.g.world.def.index : this.S.world;
     const act = QUESTS.filter(q => this.rec(q.id)?.s === 'active' && q.id !== 'memoire');
-    const order = ['main', 'discovery', 'side', 'collection'];
+    const order = ['main', 'discovery', 'side', 'adventure', 'collection'];
     act.sort((a, b) => ((a.world === cur ? 0 : 10) + order.indexOf(a.cat)) - ((b.world === cur ? 0 : 10) + order.indexOf(b.cat)));
     return act[0] ? act[0].id : (this.rec('memoire') ? 'memoire' : null);
   }

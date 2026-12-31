@@ -8,11 +8,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Sources (scripts Blender, références culturelles) : dossier cultureci_blender.
    ===================================================================== */
 const LOTS = {
-  commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb', objets: 'models/commun/objets.glb', communs: 'models/commun/communs.glb' },
+  commun: { heros: 'models/commun/heros.glb', bia: 'models/commun/bia.glb', personnages: 'models/commun/personnages_akan.glb', objets: 'models/commun/objets.glb', communs: 'models/commun/communs.glb', ateliers: 'models/commun/ateliers.glb' },
   decor: { decor: 'models/commun/decor.glb', manguier: 'models/akan/manguier.glb' }, // végétation, objets et animaux des quatre mondes
   akan: { case: 'models/akan/case.glb', batiments: 'models/akan/batiments.glb', cases_akan: 'models/akan/cases.glb' },
   gour: { gour: 'models/gour/batiments.glb', cases_gour: 'models/gour/cases.glb' },
-  mande: { mande: 'models/mande/batiments.glb', cases_mande: 'models/mande/cases.glb' }, krou: { krou: 'models/krou/batiments.glb', cases_krou: 'models/krou/cases.glb' },
+  mande: { mande: 'models/mande/batiments.glb', cases_mande: 'models/mande/cases.glb', pirogue: 'models/commun/pirogue.glb' }, krou: { krou: 'models/krou/batiments.glb', cases_krou: 'models/krou/cases.glb' },
   musee: { musee: 'models/musee/musee.glb' },
 };
 const SILENCE_MAX = 20000, DELAI_MAX = 240000; // ms : sans aucune donnée reçue, ou au total, avant de garder les anciens visuels

@@ -37,7 +37,7 @@ Game.prototype.loadWorld = function (i, mode) { if (!this.busy) { savoir(typeof 
 export function decouper(t, max = 130) {
   const R = []; for (const p of t.split(/(?<=[.!?…])\s+(?=[A-ZÀ-Ý«—])/)) { if (R.length && (R[R.length - 1] + ' ' + p).length <= max) R[R.length - 1] += ' ' + p; else R.push(p); } return R;
 }
-const pages = t => (VOIX.has(TEXTES.get(t)) ? [t] : decouper(t)).map(x => ({ t: x })); // un texte enregistré reste entier
+export const pages = t => (VOIX.has(TEXTES.get(t)) ? [t] : decouper(t)).map(x => ({ t: x })); // un texte enregistré reste entier
 function questions(g, o, faites = []) {
   const X = T(g), L = [['quoi', o.func], ['ou', o.origin], ['pourquoi', o.imp]].filter(([k]) => !faites.includes(k));
   return [{ label: X.partir, then: () => null }, ...L.map(([k, texte]) => ({ label: X[k], then: () => { const P = pages(texte), f = [...faites, k]; if (f.length < 3) P.push({ t: X.autre, choices: questions(g, o, f), libre: true }); return P; } }))];
